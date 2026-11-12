@@ -220,3 +220,9 @@ select.shiny-input-select.form-control { -webkit-appearance: none; appearance: n
 .contacto-item p { font-size: .9rem; color: var(--tinta2); margin-bottom: .4rem; }
 .contacto-orgs .contacto-item { border-top-color: var(--verde); }
 .contacto-item a, .contacto-datos a { font-weight: 700; }
+.contacto-persona { padding: .2rem 0 .1rem; }
+.contacto-persona + .contacto-persona { border-top: 1px solid var(--borde); padding-top: .6rem; }
+.contacto-tarjeta .contacto-persona p.contacto-nombre { font-size: 1.15rem; margin: .1rem 0 .15rem; }
+.contacto-tarjeta .contacto-persona p { margin-bottom: .5rem; }
+.contacto-consultas { border-top: 1px solid var(--borde); margin-top: .8rem; padding-top: .7rem; font-size: .92rem; color: var(--tinta); }
+.contacto-consultas a { font-weight: 700; }

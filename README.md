@@ -24,7 +24,7 @@ Versión 0.5 (noviembre de 2026).
 | Tendencias | Puntos de quiebre y variación anual porcentual con varios métodos, comparación e informe descargable |
 | Datos | Descarga de todas las bases (CSV y Excel) |
 | Metodología | Fuentes, definiciones, métodos y limitaciones |
-| Contacto | Propósito, responsable de desarrollo e instituciones |
+| Contacto | Propósito, equipo responsable, consultas e instituciones |
 
 ## Cómo ejecutarlo
 
@@ -104,6 +104,11 @@ reutilizarlos, citar la fuente original.
 
 ## Contacto
 
-Iván Sanchis — Facultad de Bioquímica y Ciencias Biológicas (UNL) e Instituto Nacional de
-Enfermedades Respiratorias «Dr. Emilio Coni» (ANLIS). Los datos de contacto están en la
-pestaña «Contacto» de la aplicación.
+Conceptualización y desarrollo del sistema:
+
+- **Juan Carlos Bossio** — Instituto Nacional de Enfermedades Respiratorias «Dr. Emilio Coni»
+  (ANLIS) y Cátedra de Epidemiología y Salud Pública, FBCB-UNL.
+- **Iván Sanchis** — Facultad de Bioquímica y Ciencias Biológicas (FBCB), Universidad Nacional
+  del Litoral (UNL).
+
+Consultas y sugerencias: sanchisivan@fbcb.unl.edu.ar
