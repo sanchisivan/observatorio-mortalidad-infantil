@@ -81,16 +81,6 @@ tema <- bs_theme(version = 5, primary = "#009F2F", secondary = "#333C4E", bg = "
 LOGOS <- list.files(file.path("www", "logos"), pattern = "\\.(svg|png|jpe?g)$", ignore.case = TRUE)
 LOGO_ENCABEZADO <- LOGOS[grepl("^encabezado\\.", LOGOS, ignore.case = TRUE)]
 LOGOS_PIE <- setdiff(LOGOS, LOGO_ENCABEZADO)
-# Marca del observatorio: par de huellas de pies de bebé
-PIE_SVG <- paste0(
-  '<path d="M16.2 18.2 C13.6 22.4 13.9 29.6 17.6 32.6 C21 35.2 25.4 33.2 25.9 28.6 C26.3 24.9 24.9 22.2 25.4 19.4 C25.9 16.6 23.4 14.9 20.9 15.2 C18.8 15.4 17.2 16.6 16.2 18.2 Z"/>',
-  '<circle cx="24.4" cy="11.4" r="2.5"/><circle cx="20.3" cy="10.1" r="1.8"/><circle cx="16.9" cy="10.9" r="1.5"/>',
-  '<circle cx="14.2" cy="12.7" r="1.3"/><circle cx="12.5" cy="15.3" r="1.1"/>')
-MARCA_SVG <- paste0(
-  '<svg class="marca-icono" viewBox="0 0 40 40" role="img" aria-label="Observatorio de Mortalidad Infantil">',
-  '<rect x="1" y="1" width="38" height="38" rx="9" fill="#0E4D64"/>',
-  '<g fill="#B5C800" transform="translate(14.6 24.6) scale(0.66) translate(-19.2 -21.6)">', PIE_SVG, '</g>',
-  '<g fill="#ffffff" transform="translate(25.4 16.8) scale(-0.66 0.66) translate(-19.2 -21.6)">', PIE_SVG, '</g></svg>')
 
 tarjeta <- function(titulo, sub = NULL, ..., pie = NULL, alto = NULL) {
   card(height = alto, full_screen = TRUE,
@@ -413,8 +403,7 @@ panel_contacto <- div(class = "contenedor",
 
 ui <- page_navbar(
   title = tagList(
-    if (length(LOGO_ENCABEZADO)) tags$img(class = "marca-logo", src = file.path("logos", LOGO_ENCABEZADO[1]), alt = "")
-    else HTML(MARCA_SVG),
+    if (length(LOGO_ENCABEZADO)) tags$img(class = "marca-logo", src = file.path("logos", LOGO_ENCABEZADO[1]), alt = ""),
     span(class = "marca-texto", span("Observatorio de Mortalidad Infantil"),
          span("Cátedra de Epidemiología y Salud Pública, FBCB-UNL"))),
   window_title = "Observatorio de Mortalidad Infantil · Argentina",

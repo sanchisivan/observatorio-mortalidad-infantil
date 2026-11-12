@@ -177,7 +177,6 @@ select.shiny-input-select.form-control { -webkit-appearance: none; appearance: n
 .navbar { background: #fff !important; border-bottom: 1px solid var(--borde); padding-top: .75rem; padding-bottom: .55rem; position: relative; }
 .navbar::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: linear-gradient(90deg, var(--petroleo) 0 55%, var(--verde) 55% 90%, var(--lima) 90% 100%); }
 .navbar-brand { color: var(--pizarra) !important; gap: .65rem; }
-.marca-icono { width: 40px; height: 40px; flex: none; }
 .marca-texto { text-transform: none; letter-spacing: 0; line-height: 1.15; color: var(--pizarra); }
 .marca-texto span:first-child { font-weight: 900; font-size: 1.08rem; letter-spacing: 0; }
 .marca-texto span:last-child { font-weight: 400; font-size: .74rem; color: var(--tenue); }
