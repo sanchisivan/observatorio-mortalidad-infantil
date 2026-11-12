@@ -1,0 +1,1351 @@
+"iso3","pais","indicador","anio","valor"
+"ARG","Argentina","TMN",2000,11.04
+"ARG","Argentina","TMN",2001,11.03
+"ARG","Argentina","TMN",2002,10.76
+"ARG","Argentina","TMN",2003,10.2
+"ARG","Argentina","TMN",2004,9.58
+"ARG","Argentina","TMN",2005,9.11
+"ARG","Argentina","TMN",2006,8.78
+"ARG","Argentina","TMN",2007,8.45
+"ARG","Argentina","TMN",2008,8.09
+"ARG","Argentina","TMN",2009,7.77
+"ARG","Argentina","TMN",2010,7.6
+"ARG","Argentina","TMN",2011,7.52
+"ARG","Argentina","TMN",2012,7.44
+"ARG","Argentina","TMN",2013,7.3
+"ARG","Argentina","TMN",2014,7.08
+"ARG","Argentina","TMN",2015,6.8
+"ARG","Argentina","TMN",2016,6.51
+"ARG","Argentina","TMN",2017,6.3
+"ARG","Argentina","TMN",2018,6.19
+"ARG","Argentina","TMN",2019,6.12
+"ARG","Argentina","TMN",2020,6.04
+"ARG","Argentina","TMN",2021,5.9
+"ARG","Argentina","TMN",2022,5.68
+"ARG","Argentina","TMN",2023,5.37
+"ARG","Argentina","TMN",2024,5.07
+"ARG","Argentina","TMI",2000,16.71
+"ARG","Argentina","TMI",2001,16.24
+"ARG","Argentina","TMI",2002,15.8
+"ARG","Argentina","TMI",2003,15.35
+"ARG","Argentina","TMI",2004,14.88
+"ARG","Argentina","TMI",2005,14.42
+"ARG","Argentina","TMI",2006,13.99
+"ARG","Argentina","TMI",2007,13.59
+"ARG","Argentina","TMI",2008,13.23
+"ARG","Argentina","TMI",2009,12.85
+"ARG","Argentina","TMI",2010,12.4
+"ARG","Argentina","TMI",2011,11.9
+"ARG","Argentina","TMI",2012,11.39
+"ARG","Argentina","TMI",2013,10.88
+"ARG","Argentina","TMI",2014,10.43
+"ARG","Argentina","TMI",2015,10.03
+"ARG","Argentina","TMI",2016,9.69
+"ARG","Argentina","TMI",2017,9.4
+"ARG","Argentina","TMI",2018,9.14
+"ARG","Argentina","TMI",2019,8.91
+"ARG","Argentina","TMI",2020,8.71
+"ARG","Argentina","TMI",2021,8.53
+"ARG","Argentina","TMI",2022,8.36
+"ARG","Argentina","TMI",2023,8.2
+"ARG","Argentina","TMI",2024,8.02
+"BHS","Bahamas","TMN",2000,7.87
+"BHS","Bahamas","TMN",2001,8.04
+"BHS","Bahamas","TMN",2002,8.24
+"BHS","Bahamas","TMN",2003,8.43
+"BHS","Bahamas","TMN",2004,8.58
+"BHS","Bahamas","TMN",2005,8.7
+"BHS","Bahamas","TMN",2006,8.74
+"BHS","Bahamas","TMN",2007,8.69
+"BHS","Bahamas","TMN",2008,8.57
+"BHS","Bahamas","TMN",2009,8.41
+"BHS","Bahamas","TMN",2010,8.24
+"BHS","Bahamas","TMN",2011,8.13
+"BHS","Bahamas","TMN",2012,8.1
+"BHS","Bahamas","TMN",2013,8.19
+"BHS","Bahamas","TMN",2014,8.38
+"BHS","Bahamas","TMN",2015,8.65
+"BHS","Bahamas","TMN",2016,8.96
+"BHS","Bahamas","TMN",2017,9.24
+"BHS","Bahamas","TMN",2018,9.44
+"BHS","Bahamas","TMN",2019,9.75
+"BHS","Bahamas","TMN",2020,9.6
+"BHS","Bahamas","TMN",2021,9.55
+"BHS","Bahamas","TMN",2022,9.41
+"BHS","Bahamas","TMN",2023,9.22
+"BHS","Bahamas","TMN",2024,8.99
+"BHS","Bahamas","TMI",2000,13.72
+"BHS","Bahamas","TMI",2001,13.86
+"BHS","Bahamas","TMI",2002,14.06
+"BHS","Bahamas","TMI",2003,14.26
+"BHS","Bahamas","TMI",2004,14.41
+"BHS","Bahamas","TMI",2005,14.46
+"BHS","Bahamas","TMI",2006,14.41
+"BHS","Bahamas","TMI",2007,14.24
+"BHS","Bahamas","TMI",2008,13.99
+"BHS","Bahamas","TMI",2009,13.71
+"BHS","Bahamas","TMI",2010,13.41
+"BHS","Bahamas","TMI",2011,13.12
+"BHS","Bahamas","TMI",2012,12.87
+"BHS","Bahamas","TMI",2013,12.64
+"BHS","Bahamas","TMI",2014,12.45
+"BHS","Bahamas","TMI",2015,12.28
+"BHS","Bahamas","TMI",2016,12.17
+"BHS","Bahamas","TMI",2017,12.08
+"BHS","Bahamas","TMI",2018,12
+"BHS","Bahamas","TMI",2019,16
+"BHS","Bahamas","TMI",2020,11.85
+"BHS","Bahamas","TMI",2021,11.73
+"BHS","Bahamas","TMI",2022,11.56
+"BHS","Bahamas","TMI",2023,11.34
+"BHS","Bahamas","TMI",2024,11.09
+"BLZ","Belice","TMN",2000,12.11
+"BLZ","Belice","TMN",2001,11.73
+"BLZ","Belice","TMN",2002,11.33
+"BLZ","Belice","TMN",2003,10.91
+"BLZ","Belice","TMN",2004,10.47
+"BLZ","Belice","TMN",2005,10.04
+"BLZ","Belice","TMN",2006,9.69
+"BLZ","Belice","TMN",2007,9.56
+"BLZ","Belice","TMN",2008,9.69
+"BLZ","Belice","TMN",2009,10
+"BLZ","Belice","TMN",2010,10.41
+"BLZ","Belice","TMN",2011,10.79
+"BLZ","Belice","TMN",2012,11
+"BLZ","Belice","TMN",2013,10.97
+"BLZ","Belice","TMN",2014,10.78
+"BLZ","Belice","TMN",2015,10.5
+"BLZ","Belice","TMN",2016,10.21
+"BLZ","Belice","TMN",2017,9.95
+"BLZ","Belice","TMN",2018,9.76
+"BLZ","Belice","TMN",2019,9.62
+"BLZ","Belice","TMN",2020,9.53
+"BLZ","Belice","TMN",2021,9.47
+"BLZ","Belice","TMN",2022,9.41
+"BLZ","Belice","TMN",2023,9.33
+"BLZ","Belice","TMN",2024,9.21
+"BLZ","Belice","TMI",2000,19.61
+"BLZ","Belice","TMI",2001,18.94
+"BLZ","Belice","TMI",2002,18.37
+"BLZ","Belice","TMI",2003,17.87
+"BLZ","Belice","TMI",2004,17.44
+"BLZ","Belice","TMI",2005,17.08
+"BLZ","Belice","TMI",2006,16.75
+"BLZ","Belice","TMI",2007,16.45
+"BLZ","Belice","TMI",2008,16.17
+"BLZ","Belice","TMI",2009,15.87
+"BLZ","Belice","TMI",2010,15.53
+"BLZ","Belice","TMI",2011,15.13
+"BLZ","Belice","TMI",2012,14.68
+"BLZ","Belice","TMI",2013,14.16
+"BLZ","Belice","TMI",2014,13.62
+"BLZ","Belice","TMI",2015,13.07
+"BLZ","Belice","TMI",2016,12.55
+"BLZ","Belice","TMI",2017,12.09
+"BLZ","Belice","TMI",2018,11.69
+"BLZ","Belice","TMI",2019,11.37
+"BLZ","Belice","TMI",2020,11.14
+"BLZ","Belice","TMI",2021,10.98
+"BLZ","Belice","TMI",2022,10.89
+"BLZ","Belice","TMI",2023,10.85
+"BLZ","Belice","TMI",2024,10.79
+"BOL","Bolivia","TMN",2000,27.86
+"BOL","Bolivia","TMN",2001,26.7
+"BOL","Bolivia","TMN",2002,25.65
+"BOL","Bolivia","TMN",2003,24.63
+"BOL","Bolivia","TMN",2004,23.64
+"BOL","Bolivia","TMN",2005,22.64
+"BOL","Bolivia","TMN",2006,21.68
+"BOL","Bolivia","TMN",2007,20.74
+"BOL","Bolivia","TMN",2008,19.82
+"BOL","Bolivia","TMN",2009,18.93
+"BOL","Bolivia","TMN",2010,17.99
+"BOL","Bolivia","TMN",2011,16.82
+"BOL","Bolivia","TMN",2012,15.73
+"BOL","Bolivia","TMN",2013,14.72
+"BOL","Bolivia","TMN",2014,13.76
+"BOL","Bolivia","TMN",2015,12.83
+"BOL","Bolivia","TMN",2016,11.99
+"BOL","Bolivia","TMN",2017,11.19
+"BOL","Bolivia","TMN",2018,10.44
+"BOL","Bolivia","TMN",2019,9.74
+"BOL","Bolivia","TMN",2020,9.11
+"BOL","Bolivia","TMN",2021,8.55
+"BOL","Bolivia","TMN",2022,8.09
+"BOL","Bolivia","TMN",2023,7.69
+"BOL","Bolivia","TMN",2024,7.34
+"BOL","Bolivia","TMI",2000,57.18
+"BOL","Bolivia","TMI",2001,53.98
+"BOL","Bolivia","TMI",2002,50.91
+"BOL","Bolivia","TMI",2003,48.01
+"BOL","Bolivia","TMI",2004,45.22
+"BOL","Bolivia","TMI",2005,42.59
+"BOL","Bolivia","TMI",2006,40.09
+"BOL","Bolivia","TMI",2007,37.72
+"BOL","Bolivia","TMI",2008,35.5
+"BOL","Bolivia","TMI",2009,33.42
+"BOL","Bolivia","TMI",2010,31.49
+"BOL","Bolivia","TMI",2011,29.72
+"BOL","Bolivia","TMI",2012,28.03
+"BOL","Bolivia","TMI",2013,26.42
+"BOL","Bolivia","TMI",2014,24.89
+"BOL","Bolivia","TMI",2015,23.46
+"BOL","Bolivia","TMI",2016,22.09
+"BOL","Bolivia","TMI",2017,20.8
+"BOL","Bolivia","TMI",2018,19.57
+"BOL","Bolivia","TMI",2019,18.42
+"BOL","Bolivia","TMI",2020,17.36
+"BOL","Bolivia","TMI",2021,16.4
+"BOL","Bolivia","TMI",2022,15.58
+"BOL","Bolivia","TMI",2023,14.87
+"BOL","Bolivia","TMI",2024,14.23
+"BRA","Brasil","TMN",2000,18.06
+"BRA","Brasil","TMN",2001,17.15
+"BRA","Brasil","TMN",2002,16.28
+"BRA","Brasil","TMN",2003,15.45
+"BRA","Brasil","TMN",2004,14.64
+"BRA","Brasil","TMN",2005,13.89
+"BRA","Brasil","TMN",2006,13.2
+"BRA","Brasil","TMN",2007,12.58
+"BRA","Brasil","TMN",2008,12.04
+"BRA","Brasil","TMN",2009,11.54
+"BRA","Brasil","TMN",2010,11.1
+"BRA","Brasil","TMN",2011,10.68
+"BRA","Brasil","TMN",2012,10.29
+"BRA","Brasil","TMN",2013,9.96
+"BRA","Brasil","TMN",2014,9.72
+"BRA","Brasil","TMN",2015,9.53
+"BRA","Brasil","TMN",2016,10.05
+"BRA","Brasil","TMN",2017,9.21
+"BRA","Brasil","TMN",2018,9.14
+"BRA","Brasil","TMN",2019,9.17
+"BRA","Brasil","TMN",2020,9.16
+"BRA","Brasil","TMN",2021,8.89
+"BRA","Brasil","TMN",2022,8.28
+"BRA","Brasil","TMN",2023,7.6
+"BRA","Brasil","TMN",2024,7.12
+"BRA","Brasil","TMI",2000,29.15
+"BRA","Brasil","TMI",2001,27.33
+"BRA","Brasil","TMI",2002,25.6
+"BRA","Brasil","TMI",2003,23.98
+"BRA","Brasil","TMI",2004,22.44
+"BRA","Brasil","TMI",2005,21.02
+"BRA","Brasil","TMI",2006,19.73
+"BRA","Brasil","TMI",2007,18.59
+"BRA","Brasil","TMI",2008,17.58
+"BRA","Brasil","TMI",2009,16.71
+"BRA","Brasil","TMI",2010,15.97
+"BRA","Brasil","TMI",2011,15.33
+"BRA","Brasil","TMI",2012,14.81
+"BRA","Brasil","TMI",2013,14.37
+"BRA","Brasil","TMI",2014,14.01
+"BRA","Brasil","TMI",2015,13.72
+"BRA","Brasil","TMI",2016,14.58
+"BRA","Brasil","TMI",2017,13.27
+"BRA","Brasil","TMI",2018,13.1
+"BRA","Brasil","TMI",2019,12.94
+"BRA","Brasil","TMI",2020,12.81
+"BRA","Brasil","TMI",2021,12.68
+"BRA","Brasil","TMI",2022,12.57
+"BRA","Brasil","TMI",2023,12.43
+"BRA","Brasil","TMI",2024,12.26
+"BRB","Barbados","TMN",2000,8.96
+"BRB","Barbados","TMN",2001,9.06
+"BRB","Barbados","TMN",2002,9.22
+"BRB","Barbados","TMN",2003,9.41
+"BRB","Barbados","TMN",2004,9.59
+"BRB","Barbados","TMN",2005,9.77
+"BRB","Barbados","TMN",2006,9.87
+"BRB","Barbados","TMN",2007,9.89
+"BRB","Barbados","TMN",2008,9.83
+"BRB","Barbados","TMN",2009,9.72
+"BRB","Barbados","TMN",2010,9.58
+"BRB","Barbados","TMN",2011,9.43
+"BRB","Barbados","TMN",2012,9.3
+"BRB","Barbados","TMN",2013,9.14
+"BRB","Barbados","TMN",2014,8.96
+"BRB","Barbados","TMN",2015,8.75
+"BRB","Barbados","TMN",2016,8.51
+"BRB","Barbados","TMN",2017,8.26
+"BRB","Barbados","TMN",2018,8.03
+"BRB","Barbados","TMN",2019,7.8
+"BRB","Barbados","TMN",2020,7.54
+"BRB","Barbados","TMN",2021,7.31
+"BRB","Barbados","TMN",2022,7.07
+"BRB","Barbados","TMN",2023,6.83
+"BRB","Barbados","TMN",2024,6.63
+"BRB","Barbados","TMI",2000,12.96
+"BRB","Barbados","TMI",2001,13.13
+"BRB","Barbados","TMI",2002,13.3
+"BRB","Barbados","TMI",2003,13.44
+"BRB","Barbados","TMI",2004,13.51
+"BRB","Barbados","TMI",2005,13.49
+"BRB","Barbados","TMI",2006,13.39
+"BRB","Barbados","TMI",2007,13.24
+"BRB","Barbados","TMI",2008,13.05
+"BRB","Barbados","TMI",2009,12.86
+"BRB","Barbados","TMI",2010,12.69
+"BRB","Barbados","TMI",2011,12.52
+"BRB","Barbados","TMI",2012,12.37
+"BRB","Barbados","TMI",2013,12.19
+"BRB","Barbados","TMI",2014,11.99
+"BRB","Barbados","TMI",2015,11.74
+"BRB","Barbados","TMI",2016,11.46
+"BRB","Barbados","TMI",2017,11.18
+"BRB","Barbados","TMI",2018,10.87
+"BRB","Barbados","TMI",2019,10.56
+"BRB","Barbados","TMI",2020,10.24
+"BRB","Barbados","TMI",2021,9.94
+"BRB","Barbados","TMI",2022,9.64
+"BRB","Barbados","TMI",2023,9.36
+"BRB","Barbados","TMI",2024,9.05
+"CAN","Canadá","TMN",2000,3.75
+"CAN","Canadá","TMN",2001,3.8
+"CAN","Canadá","TMN",2002,3.87
+"CAN","Canadá","TMN",2003,3.94
+"CAN","Canadá","TMN",2004,3.96
+"CAN","Canadá","TMN",2005,3.93
+"CAN","Canadá","TMN",2006,3.85
+"CAN","Canadá","TMN",2007,3.8
+"CAN","Canadá","TMN",2008,3.78
+"CAN","Canadá","TMN",2009,3.77
+"CAN","Canadá","TMN",2010,3.75
+"CAN","Canadá","TMN",2011,3.72
+"CAN","Canadá","TMN",2012,3.68
+"CAN","Canadá","TMN",2013,3.64
+"CAN","Canadá","TMN",2014,3.59
+"CAN","Canadá","TMN",2015,3.54
+"CAN","Canadá","TMN",2016,3.49
+"CAN","Canadá","TMN",2017,3.46
+"CAN","Canadá","TMN",2018,3.46
+"CAN","Canadá","TMN",2019,3.47
+"CAN","Canadá","TMN",2020,3.47
+"CAN","Canadá","TMN",2021,3.47
+"CAN","Canadá","TMN",2022,3.45
+"CAN","Canadá","TMN",2023,3.42
+"CAN","Canadá","TMN",2024,3.39
+"CAN","Canadá","TMI",2000,5.27
+"CAN","Canadá","TMI",2001,5.26
+"CAN","Canadá","TMI",2002,5.27
+"CAN","Canadá","TMI",2003,5.28
+"CAN","Canadá","TMI",2004,5.27
+"CAN","Canadá","TMI",2005,5.25
+"CAN","Canadá","TMI",2006,5.2
+"CAN","Canadá","TMI",2007,5.15
+"CAN","Canadá","TMI",2008,5.09
+"CAN","Canadá","TMI",2009,5.03
+"CAN","Canadá","TMI",2010,4.97
+"CAN","Canadá","TMI",2011,4.9
+"CAN","Canadá","TMI",2012,4.84
+"CAN","Canadá","TMI",2013,4.77
+"CAN","Canadá","TMI",2014,4.71
+"CAN","Canadá","TMI",2015,4.65
+"CAN","Canadá","TMI",2016,4.59
+"CAN","Canadá","TMI",2017,4.55
+"CAN","Canadá","TMI",2018,4.52
+"CAN","Canadá","TMI",2019,4.51
+"CAN","Canadá","TMI",2020,4.52
+"CAN","Canadá","TMI",2021,4.55
+"CAN","Canadá","TMI",2022,4.61
+"CAN","Canadá","TMI",2023,4.67
+"CAN","Canadá","TMI",2024,4.72
+"CHL","Chile","TMN",2000,5.73
+"CHL","Chile","TMN",2001,5.49
+"CHL","Chile","TMN",2002,5.32
+"CHL","Chile","TMN",2003,5.28
+"CHL","Chile","TMN",2004,5.35
+"CHL","Chile","TMN",2005,5.45
+"CHL","Chile","TMN",2006,5.47
+"CHL","Chile","TMN",2007,5.41
+"CHL","Chile","TMN",2008,5.36
+"CHL","Chile","TMN",2009,5.33
+"CHL","Chile","TMN",2010,5.32
+"CHL","Chile","TMN",2011,5.3
+"CHL","Chile","TMN",2012,5.27
+"CHL","Chile","TMN",2013,5.25
+"CHL","Chile","TMN",2014,5.24
+"CHL","Chile","TMN",2015,5.23
+"CHL","Chile","TMN",2016,5.23
+"CHL","Chile","TMN",2017,5.18
+"CHL","Chile","TMN",2018,5.02
+"CHL","Chile","TMN",2019,4.75
+"CHL","Chile","TMN",2020,4.53
+"CHL","Chile","TMN",2021,4.47
+"CHL","Chile","TMN",2022,4.54
+"CHL","Chile","TMN",2023,4.64
+"CHL","Chile","TMN",2024,4.68
+"CHL","Chile","TMI",2000,9.16
+"CHL","Chile","TMI",2001,8.7
+"CHL","Chile","TMI",2002,8.28
+"CHL","Chile","TMI",2003,7.98
+"CHL","Chile","TMI",2004,7.82
+"CHL","Chile","TMI",2005,7.74
+"CHL","Chile","TMI",2006,7.66
+"CHL","Chile","TMI",2007,7.6
+"CHL","Chile","TMI",2008,7.56
+"CHL","Chile","TMI",2009,7.53
+"CHL","Chile","TMI",2010,7.49
+"CHL","Chile","TMI",2011,7.4
+"CHL","Chile","TMI",2012,7.26
+"CHL","Chile","TMI",2013,7.1
+"CHL","Chile","TMI",2014,6.95
+"CHL","Chile","TMI",2015,6.8
+"CHL","Chile","TMI",2016,6.68
+"CHL","Chile","TMI",2017,6.53
+"CHL","Chile","TMI",2018,6.31
+"CHL","Chile","TMI",2019,6.04
+"CHL","Chile","TMI",2020,5.83
+"CHL","Chile","TMI",2021,5.79
+"CHL","Chile","TMI",2022,5.86
+"CHL","Chile","TMI",2023,5.89
+"CHL","Chile","TMI",2024,5.8
+"COL","Colombia","TMN",2000,13.5
+"COL","Colombia","TMN",2001,13.08
+"COL","Colombia","TMN",2002,12.69
+"COL","Colombia","TMN",2003,12.33
+"COL","Colombia","TMN",2004,11.99
+"COL","Colombia","TMN",2005,11.66
+"COL","Colombia","TMN",2006,11.32
+"COL","Colombia","TMN",2007,10.98
+"COL","Colombia","TMN",2008,10.65
+"COL","Colombia","TMN",2009,10.31
+"COL","Colombia","TMN",2010,9.98
+"COL","Colombia","TMN",2011,9.64
+"COL","Colombia","TMN",2012,9.33
+"COL","Colombia","TMN",2013,9.03
+"COL","Colombia","TMN",2014,8.73
+"COL","Colombia","TMN",2015,8.45
+"COL","Colombia","TMN",2016,8.18
+"COL","Colombia","TMN",2017,7.9
+"COL","Colombia","TMN",2018,7.66
+"COL","Colombia","TMN",2019,7.41
+"COL","Colombia","TMN",2020,7.19
+"COL","Colombia","TMN",2021,6.94
+"COL","Colombia","TMN",2022,6.7
+"COL","Colombia","TMN",2023,6.48
+"COL","Colombia","TMN",2024,6.26
+"COL","Colombia","TMI",2000,21.59
+"COL","Colombia","TMI",2001,20.97
+"COL","Colombia","TMI",2002,20.37
+"COL","Colombia","TMI",2003,19.81
+"COL","Colombia","TMI",2004,19.27
+"COL","Colombia","TMI",2005,18.74
+"COL","Colombia","TMI",2006,18.22
+"COL","Colombia","TMI",2007,17.71
+"COL","Colombia","TMI",2008,17.2
+"COL","Colombia","TMI",2009,16.7
+"COL","Colombia","TMI",2010,16.19
+"COL","Colombia","TMI",2011,15.72
+"COL","Colombia","TMI",2012,15.25
+"COL","Colombia","TMI",2013,14.78
+"COL","Colombia","TMI",2014,14.32
+"COL","Colombia","TMI",2015,13.89
+"COL","Colombia","TMI",2016,13.47
+"COL","Colombia","TMI",2017,13.05
+"COL","Colombia","TMI",2018,12.65
+"COL","Colombia","TMI",2019,12.25
+"COL","Colombia","TMI",2020,11.88
+"COL","Colombia","TMI",2021,11.52
+"COL","Colombia","TMI",2022,11.16
+"COL","Colombia","TMI",2023,10.82
+"COL","Colombia","TMI",2024,10.49
+"CRI","Costa Rica","TMN",2000,7.62
+"CRI","Costa Rica","TMN",2001,7.46
+"CRI","Costa Rica","TMN",2002,7.3
+"CRI","Costa Rica","TMN",2003,7.19
+"CRI","Costa Rica","TMN",2004,7.13
+"CRI","Costa Rica","TMN",2005,7.09
+"CRI","Costa Rica","TMN",2006,7
+"CRI","Costa Rica","TMN",2007,6.89
+"CRI","Costa Rica","TMN",2008,6.77
+"CRI","Costa Rica","TMN",2009,6.67
+"CRI","Costa Rica","TMN",2010,6.6
+"CRI","Costa Rica","TMN",2011,6.52
+"CRI","Costa Rica","TMN",2012,6.44
+"CRI","Costa Rica","TMN",2013,6.36
+"CRI","Costa Rica","TMN",2014,6.27
+"CRI","Costa Rica","TMN",2015,6.2
+"CRI","Costa Rica","TMN",2016,6.15
+"CRI","Costa Rica","TMN",2017,6.14
+"CRI","Costa Rica","TMN",2018,6.17
+"CRI","Costa Rica","TMN",2019,6.24
+"CRI","Costa Rica","TMN",2020,6.36
+"CRI","Costa Rica","TMN",2021,6.55
+"CRI","Costa Rica","TMN",2022,6.79
+"CRI","Costa Rica","TMN",2023,7.05
+"CRI","Costa Rica","TMN",2024,7.3
+"CRI","Costa Rica","TMI",2000,11.21
+"CRI","Costa Rica","TMI",2001,10.79
+"CRI","Costa Rica","TMI",2002,10.42
+"CRI","Costa Rica","TMI",2003,10.13
+"CRI","Costa Rica","TMI",2004,9.91
+"CRI","Costa Rica","TMI",2005,9.75
+"CRI","Costa Rica","TMI",2006,9.63
+"CRI","Costa Rica","TMI",2007,9.53
+"CRI","Costa Rica","TMI",2008,9.41
+"CRI","Costa Rica","TMI",2009,9.25
+"CRI","Costa Rica","TMI",2010,9.04
+"CRI","Costa Rica","TMI",2011,8.78
+"CRI","Costa Rica","TMI",2012,8.5
+"CRI","Costa Rica","TMI",2013,8.22
+"CRI","Costa Rica","TMI",2014,7.98
+"CRI","Costa Rica","TMI",2015,7.8
+"CRI","Costa Rica","TMI",2016,7.7
+"CRI","Costa Rica","TMI",2017,7.7
+"CRI","Costa Rica","TMI",2018,7.77
+"CRI","Costa Rica","TMI",2019,7.91
+"CRI","Costa Rica","TMI",2020,8.11
+"CRI","Costa Rica","TMI",2021,8.34
+"CRI","Costa Rica","TMI",2022,8.59
+"CRI","Costa Rica","TMI",2023,8.85
+"CRI","Costa Rica","TMI",2024,9.08
+"CUB","Cuba","TMN",2000,4.14
+"CUB","Cuba","TMN",2001,4.04
+"CUB","Cuba","TMN",2002,3.89
+"CUB","Cuba","TMN",2003,3.7
+"CUB","Cuba","TMN",2004,3.48
+"CUB","Cuba","TMN",2005,3.27
+"CUB","Cuba","TMN",2006,3.14
+"CUB","Cuba","TMN",2007,3.06
+"CUB","Cuba","TMN",2008,2.99
+"CUB","Cuba","TMN",2009,2.91
+"CUB","Cuba","TMN",2010,2.83
+"CUB","Cuba","TMN",2011,2.74
+"CUB","Cuba","TMN",2012,2.66
+"CUB","Cuba","TMN",2013,2.6
+"CUB","Cuba","TMN",2014,2.57
+"CUB","Cuba","TMN",2015,2.57
+"CUB","Cuba","TMN",2016,2.61
+"CUB","Cuba","TMN",2017,2.71
+"CUB","Cuba","TMN",2018,2.89
+"CUB","Cuba","TMN",2019,3.17
+"CUB","Cuba","TMN",2020,3.49
+"CUB","Cuba","TMN",2021,3.8
+"CUB","Cuba","TMN",2022,4.05
+"CUB","Cuba","TMN",2023,4.2
+"CUB","Cuba","TMN",2024,4.26
+"CUB","Cuba","TMI",2000,6.8
+"CUB","Cuba","TMI",2001,6.52
+"CUB","Cuba","TMI",2002,6.27
+"CUB","Cuba","TMI",2003,6.03
+"CUB","Cuba","TMI",2004,5.8
+"CUB","Cuba","TMI",2005,5.6
+"CUB","Cuba","TMI",2006,5.4
+"CUB","Cuba","TMI",2007,5.24
+"CUB","Cuba","TMI",2008,5.09
+"CUB","Cuba","TMI",2009,4.98
+"CUB","Cuba","TMI",2010,4.88
+"CUB","Cuba","TMI",2011,4.81
+"CUB","Cuba","TMI",2012,4.77
+"CUB","Cuba","TMI",2013,4.76
+"CUB","Cuba","TMI",2014,4.79
+"CUB","Cuba","TMI",2015,4.85
+"CUB","Cuba","TMI",2016,4.94
+"CUB","Cuba","TMI",2017,5.07
+"CUB","Cuba","TMI",2018,5.24
+"CUB","Cuba","TMI",2019,5.44
+"CUB","Cuba","TMI",2020,5.67
+"CUB","Cuba","TMI",2021,5.94
+"CUB","Cuba","TMI",2022,6.23
+"CUB","Cuba","TMI",2023,6.53
+"CUB","Cuba","TMI",2024,6.81
+"DOM","República Dominicana","TMN",2000,22.93
+"DOM","República Dominicana","TMN",2001,22.87
+"DOM","República Dominicana","TMN",2002,22.83
+"DOM","República Dominicana","TMN",2003,22.86
+"DOM","República Dominicana","TMN",2004,22.93
+"DOM","República Dominicana","TMN",2005,23.05
+"DOM","República Dominicana","TMN",2006,23.25
+"DOM","República Dominicana","TMN",2007,23.46
+"DOM","República Dominicana","TMN",2008,23.65
+"DOM","República Dominicana","TMN",2009,23.81
+"DOM","República Dominicana","TMN",2010,23.95
+"DOM","República Dominicana","TMN",2011,24.08
+"DOM","República Dominicana","TMN",2012,24.19
+"DOM","República Dominicana","TMN",2013,24.26
+"DOM","República Dominicana","TMN",2014,24.31
+"DOM","República Dominicana","TMN",2015,24.36
+"DOM","República Dominicana","TMN",2016,24.41
+"DOM","República Dominicana","TMN",2017,24.39
+"DOM","República Dominicana","TMN",2018,24.23
+"DOM","República Dominicana","TMN",2019,23.91
+"DOM","República Dominicana","TMN",2020,23.47
+"DOM","República Dominicana","TMN",2021,22.99
+"DOM","República Dominicana","TMN",2022,22.47
+"DOM","República Dominicana","TMN",2023,21.82
+"DOM","República Dominicana","TMN",2024,21.24
+"DOM","República Dominicana","TMI",2000,33.45
+"DOM","República Dominicana","TMI",2001,32.72
+"DOM","República Dominicana","TMI",2002,32.1
+"DOM","República Dominicana","TMI",2003,31.65
+"DOM","República Dominicana","TMI",2004,31.26
+"DOM","República Dominicana","TMI",2005,30.98
+"DOM","República Dominicana","TMI",2006,30.75
+"DOM","República Dominicana","TMI",2007,30.62
+"DOM","República Dominicana","TMI",2008,30.54
+"DOM","República Dominicana","TMI",2009,30.51
+"DOM","República Dominicana","TMI",2010,30.53
+"DOM","República Dominicana","TMI",2011,30.55
+"DOM","República Dominicana","TMI",2012,30.65
+"DOM","República Dominicana","TMI",2013,30.77
+"DOM","República Dominicana","TMI",2014,30.9
+"DOM","República Dominicana","TMI",2015,31.02
+"DOM","República Dominicana","TMI",2016,31.16
+"DOM","República Dominicana","TMI",2017,31.22
+"DOM","República Dominicana","TMI",2018,31.13
+"DOM","República Dominicana","TMI",2019,30.85
+"DOM","República Dominicana","TMI",2020,30.39
+"DOM","República Dominicana","TMI",2021,29.77
+"DOM","República Dominicana","TMI",2022,29.15
+"DOM","República Dominicana","TMI",2023,28.44
+"DOM","República Dominicana","TMI",2024,27.71
+"ECU","Ecuador","TMN",2000,14.15
+"ECU","Ecuador","TMN",2001,13.38
+"ECU","Ecuador","TMN",2002,12.74
+"ECU","Ecuador","TMN",2003,12.17
+"ECU","Ecuador","TMN",2004,11.65
+"ECU","Ecuador","TMN",2005,11.17
+"ECU","Ecuador","TMN",2006,10.7
+"ECU","Ecuador","TMN",2007,10.27
+"ECU","Ecuador","TMN",2008,9.85
+"ECU","Ecuador","TMN",2009,9.41
+"ECU","Ecuador","TMN",2010,9
+"ECU","Ecuador","TMN",2011,8.6
+"ECU","Ecuador","TMN",2012,8.2
+"ECU","Ecuador","TMN",2013,7.85
+"ECU","Ecuador","TMN",2014,7.53
+"ECU","Ecuador","TMN",2015,7.27
+"ECU","Ecuador","TMN",2016,7.09
+"ECU","Ecuador","TMN",2017,6.97
+"ECU","Ecuador","TMN",2018,6.95
+"ECU","Ecuador","TMN",2019,6.99
+"ECU","Ecuador","TMN",2020,7.07
+"ECU","Ecuador","TMN",2021,7.15
+"ECU","Ecuador","TMN",2022,7.15
+"ECU","Ecuador","TMN",2023,7.09
+"ECU","Ecuador","TMN",2024,6.99
+"ECU","Ecuador","TMI",2000,24.13
+"ECU","Ecuador","TMI",2001,22.93
+"ECU","Ecuador","TMI",2002,21.88
+"ECU","Ecuador","TMI",2003,21
+"ECU","Ecuador","TMI",2004,20.22
+"ECU","Ecuador","TMI",2005,19.5
+"ECU","Ecuador","TMI",2006,18.81
+"ECU","Ecuador","TMI",2007,18.11
+"ECU","Ecuador","TMI",2008,17.4
+"ECU","Ecuador","TMI",2009,16.69
+"ECU","Ecuador","TMI",2010,15.99
+"ECU","Ecuador","TMI",2011,15.28
+"ECU","Ecuador","TMI",2012,14.6
+"ECU","Ecuador","TMI",2013,13.97
+"ECU","Ecuador","TMI",2014,13.4
+"ECU","Ecuador","TMI",2015,12.92
+"ECU","Ecuador","TMI",2016,12.52
+"ECU","Ecuador","TMI",2017,12.18
+"ECU","Ecuador","TMI",2018,11.9
+"ECU","Ecuador","TMI",2019,11.68
+"ECU","Ecuador","TMI",2020,11.49
+"ECU","Ecuador","TMI",2021,11.32
+"ECU","Ecuador","TMI",2022,11.19
+"ECU","Ecuador","TMI",2023,11.07
+"ECU","Ecuador","TMI",2024,10.95
+"GTM","Guatemala","TMN",2000,21.07
+"GTM","Guatemala","TMN",2001,20.47
+"GTM","Guatemala","TMN",2002,19.9
+"GTM","Guatemala","TMN",2003,19.37
+"GTM","Guatemala","TMN",2004,18.85
+"GTM","Guatemala","TMN",2005,18.39
+"GTM","Guatemala","TMN",2006,17.95
+"GTM","Guatemala","TMN",2007,17.52
+"GTM","Guatemala","TMN",2008,17.1
+"GTM","Guatemala","TMN",2009,16.56
+"GTM","Guatemala","TMN",2010,15.94
+"GTM","Guatemala","TMN",2011,15.3
+"GTM","Guatemala","TMN",2012,14.68
+"GTM","Guatemala","TMN",2013,14.08
+"GTM","Guatemala","TMN",2014,13.5
+"GTM","Guatemala","TMN",2015,12.99
+"GTM","Guatemala","TMN",2016,12.52
+"GTM","Guatemala","TMN",2017,12.07
+"GTM","Guatemala","TMN",2018,11.64
+"GTM","Guatemala","TMN",2019,11.24
+"GTM","Guatemala","TMN",2020,10.86
+"GTM","Guatemala","TMN",2021,10.48
+"GTM","Guatemala","TMN",2022,10.1
+"GTM","Guatemala","TMN",2023,9.76
+"GTM","Guatemala","TMN",2024,9.45
+"GTM","Guatemala","TMI",2000,40.7
+"GTM","Guatemala","TMI",2001,39.22
+"GTM","Guatemala","TMI",2002,37.78
+"GTM","Guatemala","TMI",2003,36.45
+"GTM","Guatemala","TMI",2004,35.14
+"GTM","Guatemala","TMI",2005,33.87
+"GTM","Guatemala","TMI",2006,32.65
+"GTM","Guatemala","TMI",2007,31.45
+"GTM","Guatemala","TMI",2008,30.29
+"GTM","Guatemala","TMI",2009,29.15
+"GTM","Guatemala","TMI",2010,28.04
+"GTM","Guatemala","TMI",2011,26.97
+"GTM","Guatemala","TMI",2012,25.95
+"GTM","Guatemala","TMI",2013,24.94
+"GTM","Guatemala","TMI",2014,24
+"GTM","Guatemala","TMI",2015,23.12
+"GTM","Guatemala","TMI",2016,22.32
+"GTM","Guatemala","TMI",2017,21.58
+"GTM","Guatemala","TMI",2018,20.84
+"GTM","Guatemala","TMI",2019,20.18
+"GTM","Guatemala","TMI",2020,19.53
+"GTM","Guatemala","TMI",2021,18.91
+"GTM","Guatemala","TMI",2022,18.29
+"GTM","Guatemala","TMI",2023,17.72
+"GTM","Guatemala","TMI",2024,17.19
+"GUY","Guyana","TMN",2000,27.19
+"GUY","Guyana","TMN",2001,26.66
+"GUY","Guyana","TMN",2002,26.15
+"GUY","Guyana","TMN",2003,25.7
+"GUY","Guyana","TMN",2004,25.27
+"GUY","Guyana","TMN",2005,24.85
+"GUY","Guyana","TMN",2006,24.45
+"GUY","Guyana","TMN",2007,24.03
+"GUY","Guyana","TMN",2008,23.63
+"GUY","Guyana","TMN",2009,23.23
+"GUY","Guyana","TMN",2010,22.84
+"GUY","Guyana","TMN",2011,22.5
+"GUY","Guyana","TMN",2012,22.04
+"GUY","Guyana","TMN",2013,21.51
+"GUY","Guyana","TMN",2014,20.96
+"GUY","Guyana","TMN",2015,20.31
+"GUY","Guyana","TMN",2016,19.71
+"GUY","Guyana","TMN",2017,19.14
+"GUY","Guyana","TMN",2018,18.54
+"GUY","Guyana","TMN",2019,17.98
+"GUY","Guyana","TMN",2020,17.45
+"GUY","Guyana","TMN",2021,16.87
+"GUY","Guyana","TMN",2022,16.33
+"GUY","Guyana","TMN",2023,15.79
+"GUY","Guyana","TMN",2024,15.28
+"GUY","Guyana","TMI",2000,41.48
+"GUY","Guyana","TMI",2001,40.55
+"GUY","Guyana","TMI",2002,39.68
+"GUY","Guyana","TMI",2003,38.78
+"GUY","Guyana","TMI",2004,38.03
+"GUY","Guyana","TMI",2005,37.3
+"GUY","Guyana","TMI",2006,36.61
+"GUY","Guyana","TMI",2007,35.95
+"GUY","Guyana","TMI",2008,35.31
+"GUY","Guyana","TMI",2009,34.64
+"GUY","Guyana","TMI",2010,34.05
+"GUY","Guyana","TMI",2011,33.44
+"GUY","Guyana","TMI",2012,32.77
+"GUY","Guyana","TMI",2013,32.09
+"GUY","Guyana","TMI",2014,31.32
+"GUY","Guyana","TMI",2015,30.44
+"GUY","Guyana","TMI",2016,29.61
+"GUY","Guyana","TMI",2017,28.79
+"GUY","Guyana","TMI",2018,27.93
+"GUY","Guyana","TMI",2019,27.13
+"GUY","Guyana","TMI",2020,26.3
+"GUY","Guyana","TMI",2021,25.53
+"GUY","Guyana","TMI",2022,24.76
+"GUY","Guyana","TMI",2023,23.95
+"GUY","Guyana","TMI",2024,23.24
+"HND","Honduras","TMN",2000,17.93
+"HND","Honduras","TMN",2001,17.41
+"HND","Honduras","TMN",2002,16.85
+"HND","Honduras","TMN",2003,16.35
+"HND","Honduras","TMN",2004,15.9
+"HND","Honduras","TMN",2005,15.51
+"HND","Honduras","TMN",2006,15.16
+"HND","Honduras","TMN",2007,14.8
+"HND","Honduras","TMN",2008,14.43
+"HND","Honduras","TMN",2009,14.04
+"HND","Honduras","TMN",2010,13.63
+"HND","Honduras","TMN",2011,13.19
+"HND","Honduras","TMN",2012,12.76
+"HND","Honduras","TMN",2013,12.32
+"HND","Honduras","TMN",2014,11.89
+"HND","Honduras","TMN",2015,11.47
+"HND","Honduras","TMN",2016,11.06
+"HND","Honduras","TMN",2017,10.67
+"HND","Honduras","TMN",2018,10.31
+"HND","Honduras","TMN",2019,9.95
+"HND","Honduras","TMN",2020,9.61
+"HND","Honduras","TMN",2021,9.28
+"HND","Honduras","TMN",2022,8.96
+"HND","Honduras","TMN",2023,8.67
+"HND","Honduras","TMN",2024,8.4
+"HND","Honduras","TMI",2000,29.62
+"HND","Honduras","TMI",2001,28.41
+"HND","Honduras","TMI",2002,27.25
+"HND","Honduras","TMI",2003,26.13
+"HND","Honduras","TMI",2004,25.08
+"HND","Honduras","TMI",2005,24.1
+"HND","Honduras","TMI",2006,23.19
+"HND","Honduras","TMI",2007,22.32
+"HND","Honduras","TMI",2008,21.53
+"HND","Honduras","TMI",2009,20.79
+"HND","Honduras","TMI",2010,20.09
+"HND","Honduras","TMI",2011,19.42
+"HND","Honduras","TMI",2012,18.79
+"HND","Honduras","TMI",2013,18.19
+"HND","Honduras","TMI",2014,17.6
+"HND","Honduras","TMI",2015,17.01
+"HND","Honduras","TMI",2016,16.46
+"HND","Honduras","TMI",2017,15.91
+"HND","Honduras","TMI",2018,15.4
+"HND","Honduras","TMI",2019,14.93
+"HND","Honduras","TMI",2020,14.46
+"HND","Honduras","TMI",2021,14.01
+"HND","Honduras","TMI",2022,13.58
+"HND","Honduras","TMI",2023,13.17
+"HND","Honduras","TMI",2024,12.75
+"HTI","Haití","TMN",2000,29.54
+"HTI","Haití","TMN",2001,29.15
+"HTI","Haití","TMN",2002,28.99
+"HTI","Haití","TMN",2003,29.01
+"HTI","Haití","TMN",2004,29.05
+"HTI","Haití","TMN",2005,29.05
+"HTI","Haití","TMN",2006,28.97
+"HTI","Haití","TMN",2007,28.82
+"HTI","Haití","TMN",2008,28.58
+"HTI","Haití","TMN",2009,28.34
+"HTI","Haití","TMN",2010,29.12
+"HTI","Haití","TMN",2011,27.94
+"HTI","Haití","TMN",2012,27.7
+"HTI","Haití","TMN",2013,27.42
+"HTI","Haití","TMN",2014,27.09
+"HTI","Haití","TMN",2015,26.7
+"HTI","Haití","TMN",2016,26.25
+"HTI","Haití","TMN",2017,25.83
+"HTI","Haití","TMN",2018,25.44
+"HTI","Haití","TMN",2019,25.02
+"HTI","Haití","TMN",2020,24.52
+"HTI","Haití","TMN",2021,24
+"HTI","Haití","TMN",2022,23.61
+"HTI","Haití","TMN",2023,23.12
+"HTI","Haití","TMN",2024,22.63
+"HTI","Haití","TMI",2000,71.06
+"HTI","Haití","TMI",2001,68.77
+"HTI","Haití","TMI",2002,66.71
+"HTI","Haití","TMI",2003,64.87
+"HTI","Haití","TMI",2004,63.24
+"HTI","Haití","TMI",2005,61.76
+"HTI","Haití","TMI",2006,60.42
+"HTI","Haití","TMI",2007,59.14
+"HTI","Haití","TMI",2008,57.96
+"HTI","Haití","TMI",2009,56.76
+"HTI","Haití","TMI",2010,79.29
+"HTI","Haití","TMI",2011,54.38
+"HTI","Haití","TMI",2012,53.23
+"HTI","Haití","TMI",2013,52.04
+"HTI","Haití","TMI",2014,50.87
+"HTI","Haití","TMI",2015,49.71
+"HTI","Haití","TMI",2016,48.48
+"HTI","Haití","TMI",2017,47.24
+"HTI","Haití","TMI",2018,46.03
+"HTI","Haití","TMI",2019,44.73
+"HTI","Haití","TMI",2020,43.63
+"HTI","Haití","TMI",2021,42.5
+"HTI","Haití","TMI",2022,41.29
+"HTI","Haití","TMI",2023,40.09
+"HTI","Haití","TMI",2024,38.99
+"JAM","Jamaica","TMN",2000,15.97
+"JAM","Jamaica","TMN",2001,15.73
+"JAM","Jamaica","TMN",2002,15.53
+"JAM","Jamaica","TMN",2003,15.4
+"JAM","Jamaica","TMN",2004,15.32
+"JAM","Jamaica","TMN",2005,15.29
+"JAM","Jamaica","TMN",2006,15.27
+"JAM","Jamaica","TMN",2007,15.26
+"JAM","Jamaica","TMN",2008,15.2
+"JAM","Jamaica","TMN",2009,15.12
+"JAM","Jamaica","TMN",2010,15.04
+"JAM","Jamaica","TMN",2011,14.94
+"JAM","Jamaica","TMN",2012,14.83
+"JAM","Jamaica","TMN",2013,14.69
+"JAM","Jamaica","TMN",2014,14.52
+"JAM","Jamaica","TMN",2015,14.3
+"JAM","Jamaica","TMN",2016,14.1
+"JAM","Jamaica","TMN",2017,13.99
+"JAM","Jamaica","TMN",2018,14.03
+"JAM","Jamaica","TMN",2019,14.12
+"JAM","Jamaica","TMN",2020,14.17
+"JAM","Jamaica","TMN",2021,14.13
+"JAM","Jamaica","TMN",2022,14.03
+"JAM","Jamaica","TMN",2023,13.87
+"JAM","Jamaica","TMN",2024,13.65
+"JAM","Jamaica","TMI",2000,18.47
+"JAM","Jamaica","TMI",2001,18.02
+"JAM","Jamaica","TMI",2002,17.68
+"JAM","Jamaica","TMI",2003,17.47
+"JAM","Jamaica","TMI",2004,17.35
+"JAM","Jamaica","TMI",2005,17.32
+"JAM","Jamaica","TMI",2006,17.34
+"JAM","Jamaica","TMI",2007,17.38
+"JAM","Jamaica","TMI",2008,17.39
+"JAM","Jamaica","TMI",2009,17.39
+"JAM","Jamaica","TMI",2010,17.38
+"JAM","Jamaica","TMI",2011,17.34
+"JAM","Jamaica","TMI",2012,17.31
+"JAM","Jamaica","TMI",2013,17.26
+"JAM","Jamaica","TMI",2014,17.22
+"JAM","Jamaica","TMI",2015,17.16
+"JAM","Jamaica","TMI",2016,17.14
+"JAM","Jamaica","TMI",2017,17.16
+"JAM","Jamaica","TMI",2018,17.21
+"JAM","Jamaica","TMI",2019,17.24
+"JAM","Jamaica","TMI",2020,17.21
+"JAM","Jamaica","TMI",2021,17.11
+"JAM","Jamaica","TMI",2022,16.93
+"JAM","Jamaica","TMI",2023,16.69
+"JAM","Jamaica","TMI",2024,16.39
+"MEX","México","TMN",2000,13.94
+"MEX","México","TMN",2001,12.96
+"MEX","México","TMN",2002,11.95
+"MEX","México","TMN",2003,10.99
+"MEX","México","TMN",2004,10.15
+"MEX","México","TMN",2005,9.51
+"MEX","México","TMN",2006,9.12
+"MEX","México","TMN",2007,8.98
+"MEX","México","TMN",2008,9
+"MEX","México","TMN",2009,9
+"MEX","México","TMN",2010,8.91
+"MEX","México","TMN",2011,8.78
+"MEX","México","TMN",2012,8.65
+"MEX","México","TMN",2013,8.56
+"MEX","México","TMN",2014,8.49
+"MEX","México","TMN",2015,8.47
+"MEX","México","TMN",2016,8.61
+"MEX","México","TMN",2017,8.95
+"MEX","México","TMN",2018,9.33
+"MEX","México","TMN",2019,9.49
+"MEX","México","TMN",2020,9.36
+"MEX","México","TMN",2021,9.08
+"MEX","México","TMN",2022,8.78
+"MEX","México","TMN",2023,8.49
+"MEX","México","TMN",2024,8.23
+"MEX","México","TMI",2000,23.96
+"MEX","México","TMI",2001,22.92
+"MEX","México","TMI",2002,21.94
+"MEX","México","TMI",2003,21.04
+"MEX","México","TMI",2004,20.25
+"MEX","México","TMI",2005,19.55
+"MEX","México","TMI",2006,18.91
+"MEX","México","TMI",2007,18.35
+"MEX","México","TMI",2008,17.85
+"MEX","México","TMI",2009,17.39
+"MEX","México","TMI",2010,16.97
+"MEX","México","TMI",2011,16.56
+"MEX","México","TMI",2012,16.16
+"MEX","México","TMI",2013,15.79
+"MEX","México","TMI",2014,15.41
+"MEX","México","TMI",2015,15.05
+"MEX","México","TMI",2016,14.71
+"MEX","México","TMI",2017,14.38
+"MEX","México","TMI",2018,14.05
+"MEX","México","TMI",2019,13.73
+"MEX","México","TMI",2020,13.42
+"MEX","México","TMI",2021,13.1
+"MEX","México","TMI",2022,12.76
+"MEX","México","TMI",2023,12.42
+"MEX","México","TMI",2024,12.08
+"PAN","Panamá","TMN",2000,12.52
+"PAN","Panamá","TMN",2001,12.04
+"PAN","Panamá","TMN",2002,11.58
+"PAN","Panamá","TMN",2003,11.11
+"PAN","Panamá","TMN",2004,10.65
+"PAN","Panamá","TMN",2005,10.17
+"PAN","Panamá","TMN",2006,9.76
+"PAN","Panamá","TMN",2007,9.37
+"PAN","Panamá","TMN",2008,8.99
+"PAN","Panamá","TMN",2009,8.64
+"PAN","Panamá","TMN",2010,8.29
+"PAN","Panamá","TMN",2011,7.97
+"PAN","Panamá","TMN",2012,7.7
+"PAN","Panamá","TMN",2013,7.47
+"PAN","Panamá","TMN",2014,7.32
+"PAN","Panamá","TMN",2015,7.28
+"PAN","Panamá","TMN",2016,7.33
+"PAN","Panamá","TMN",2017,7.41
+"PAN","Panamá","TMN",2018,7.49
+"PAN","Panamá","TMN",2019,7.57
+"PAN","Panamá","TMN",2020,7.59
+"PAN","Panamá","TMN",2021,7.45
+"PAN","Panamá","TMN",2022,6.95
+"PAN","Panamá","TMN",2023,6.13
+"PAN","Panamá","TMN",2024,5.3
+"PAN","Panamá","TMI",2000,20.5
+"PAN","Panamá","TMI",2001,19.91
+"PAN","Panamá","TMI",2002,19.3
+"PAN","Panamá","TMI",2003,18.68
+"PAN","Panamá","TMI",2004,18.05
+"PAN","Panamá","TMI",2005,17.44
+"PAN","Panamá","TMI",2006,16.86
+"PAN","Panamá","TMI",2007,16.32
+"PAN","Panamá","TMI",2008,15.81
+"PAN","Panamá","TMI",2009,15.33
+"PAN","Panamá","TMI",2010,14.91
+"PAN","Panamá","TMI",2011,14.53
+"PAN","Panamá","TMI",2012,14.23
+"PAN","Panamá","TMI",2013,13.96
+"PAN","Panamá","TMI",2014,13.77
+"PAN","Panamá","TMI",2015,13.63
+"PAN","Panamá","TMI",2016,13.48
+"PAN","Panamá","TMI",2017,13.26
+"PAN","Panamá","TMI",2018,12.94
+"PAN","Panamá","TMI",2019,12.57
+"PAN","Panamá","TMI",2020,12.23
+"PAN","Panamá","TMI",2021,11.98
+"PAN","Panamá","TMI",2022,11.86
+"PAN","Panamá","TMI",2023,11.89
+"PAN","Panamá","TMI",2024,11.97
+"PER","Perú","TMN",2000,16.13
+"PER","Perú","TMN",2001,15.23
+"PER","Perú","TMN",2002,14.33
+"PER","Perú","TMN",2003,13.58
+"PER","Perú","TMN",2004,12.92
+"PER","Perú","TMN",2005,12.3
+"PER","Perú","TMN",2006,11.7
+"PER","Perú","TMN",2007,11.11
+"PER","Perú","TMN",2008,10.59
+"PER","Perú","TMN",2009,10.13
+"PER","Perú","TMN",2010,9.71
+"PER","Perú","TMN",2011,9.32
+"PER","Perú","TMN",2012,8.96
+"PER","Perú","TMN",2013,8.65
+"PER","Perú","TMN",2014,8.39
+"PER","Perú","TMN",2015,8.18
+"PER","Perú","TMN",2016,8
+"PER","Perú","TMN",2017,7.84
+"PER","Perú","TMN",2018,7.67
+"PER","Perú","TMN",2019,7.5
+"PER","Perú","TMN",2020,7.32
+"PER","Perú","TMN",2021,7.13
+"PER","Perú","TMN",2022,6.92
+"PER","Perú","TMN",2023,6.72
+"PER","Perú","TMN",2024,6.52
+"PER","Perú","TMI",2000,30.06
+"PER","Perú","TMI",2001,27.84
+"PER","Perú","TMI",2002,25.88
+"PER","Perú","TMI",2003,24.17
+"PER","Perú","TMI",2004,22.66
+"PER","Perú","TMI",2005,21.33
+"PER","Perú","TMI",2006,20.14
+"PER","Perú","TMI",2007,19.07
+"PER","Perú","TMI",2008,18.11
+"PER","Perú","TMI",2009,17.26
+"PER","Perú","TMI",2010,16.49
+"PER","Perú","TMI",2011,15.79
+"PER","Perú","TMI",2012,15.19
+"PER","Perú","TMI",2013,14.66
+"PER","Perú","TMI",2014,14.2
+"PER","Perú","TMI",2015,13.79
+"PER","Perú","TMI",2016,13.44
+"PER","Perú","TMI",2017,13.12
+"PER","Perú","TMI",2018,12.82
+"PER","Perú","TMI",2019,12.52
+"PER","Perú","TMI",2020,12.24
+"PER","Perú","TMI",2021,11.94
+"PER","Perú","TMI",2022,11.62
+"PER","Perú","TMI",2023,11.3
+"PER","Perú","TMI",2024,10.98
+"PRY","Paraguay","TMN",2000,17.98
+"PRY","Paraguay","TMN",2001,17.56
+"PRY","Paraguay","TMN",2002,17.11
+"PRY","Paraguay","TMN",2003,16.69
+"PRY","Paraguay","TMN",2004,16.27
+"PRY","Paraguay","TMN",2005,15.82
+"PRY","Paraguay","TMN",2006,15.4
+"PRY","Paraguay","TMN",2007,14.97
+"PRY","Paraguay","TMN",2008,14.55
+"PRY","Paraguay","TMN",2009,14.12
+"PRY","Paraguay","TMN",2010,13.7
+"PRY","Paraguay","TMN",2011,13.24
+"PRY","Paraguay","TMN",2012,12.85
+"PRY","Paraguay","TMN",2013,12.45
+"PRY","Paraguay","TMN",2014,12.08
+"PRY","Paraguay","TMN",2015,11.72
+"PRY","Paraguay","TMN",2016,11.31
+"PRY","Paraguay","TMN",2017,10.93
+"PRY","Paraguay","TMN",2018,10.52
+"PRY","Paraguay","TMN",2019,10.18
+"PRY","Paraguay","TMN",2020,9.84
+"PRY","Paraguay","TMN",2021,9.52
+"PRY","Paraguay","TMN",2022,9.2
+"PRY","Paraguay","TMN",2023,8.9
+"PRY","Paraguay","TMN",2024,8.59
+"PRY","Paraguay","TMI",2000,28.72
+"PRY","Paraguay","TMI",2001,28.09
+"PRY","Paraguay","TMI",2002,27.47
+"PRY","Paraguay","TMI",2003,26.92
+"PRY","Paraguay","TMI",2004,26.36
+"PRY","Paraguay","TMI",2005,25.75
+"PRY","Paraguay","TMI",2006,25.13
+"PRY","Paraguay","TMI",2007,24.5
+"PRY","Paraguay","TMI",2008,23.82
+"PRY","Paraguay","TMI",2009,23.16
+"PRY","Paraguay","TMI",2010,22.5
+"PRY","Paraguay","TMI",2011,21.85
+"PRY","Paraguay","TMI",2012,21.2
+"PRY","Paraguay","TMI",2013,20.59
+"PRY","Paraguay","TMI",2014,19.98
+"PRY","Paraguay","TMI",2015,19.31
+"PRY","Paraguay","TMI",2016,18.69
+"PRY","Paraguay","TMI",2017,18.14
+"PRY","Paraguay","TMI",2018,17.57
+"PRY","Paraguay","TMI",2019,17.05
+"PRY","Paraguay","TMI",2020,16.51
+"PRY","Paraguay","TMI",2021,16.01
+"PRY","Paraguay","TMI",2022,15.52
+"PRY","Paraguay","TMI",2023,15.01
+"PRY","Paraguay","TMI",2024,14.53
+"SLV","El Salvador","TMN",2000,14.5
+"SLV","El Salvador","TMN",2001,13.64
+"SLV","El Salvador","TMN",2002,12.84
+"SLV","El Salvador","TMN",2003,12.11
+"SLV","El Salvador","TMN",2004,11.43
+"SLV","El Salvador","TMN",2005,10.79
+"SLV","El Salvador","TMN",2006,10.2
+"SLV","El Salvador","TMN",2007,9.67
+"SLV","El Salvador","TMN",2008,9.18
+"SLV","El Salvador","TMN",2009,8.72
+"SLV","El Salvador","TMN",2010,8.28
+"SLV","El Salvador","TMN",2011,7.88
+"SLV","El Salvador","TMN",2012,7.49
+"SLV","El Salvador","TMN",2013,7.1
+"SLV","El Salvador","TMN",2014,6.74
+"SLV","El Salvador","TMN",2015,6.4
+"SLV","El Salvador","TMN",2016,6.09
+"SLV","El Salvador","TMN",2017,5.81
+"SLV","El Salvador","TMN",2018,5.53
+"SLV","El Salvador","TMN",2019,5.28
+"SLV","El Salvador","TMN",2020,5.05
+"SLV","El Salvador","TMN",2021,4.85
+"SLV","El Salvador","TMN",2022,4.66
+"SLV","El Salvador","TMN",2023,4.5
+"SLV","El Salvador","TMN",2024,4.34
+"SLV","El Salvador","TMI",2000,26.44
+"SLV","El Salvador","TMI",2001,24.97
+"SLV","El Salvador","TMI",2002,23.62
+"SLV","El Salvador","TMI",2003,22.34
+"SLV","El Salvador","TMI",2004,21.15
+"SLV","El Salvador","TMI",2005,20.03
+"SLV","El Salvador","TMI",2006,19
+"SLV","El Salvador","TMI",2007,18.05
+"SLV","El Salvador","TMI",2008,17.17
+"SLV","El Salvador","TMI",2009,16.37
+"SLV","El Salvador","TMI",2010,15.63
+"SLV","El Salvador","TMI",2011,14.93
+"SLV","El Salvador","TMI",2012,14.28
+"SLV","El Salvador","TMI",2013,13.68
+"SLV","El Salvador","TMI",2014,13.12
+"SLV","El Salvador","TMI",2015,12.56
+"SLV","El Salvador","TMI",2016,12.04
+"SLV","El Salvador","TMI",2017,11.53
+"SLV","El Salvador","TMI",2018,11.07
+"SLV","El Salvador","TMI",2019,10.64
+"SLV","El Salvador","TMI",2020,10.22
+"SLV","El Salvador","TMI",2021,9.84
+"SLV","El Salvador","TMI",2022,9.49
+"SLV","El Salvador","TMI",2023,9.16
+"SLV","El Salvador","TMI",2024,8.84
+"SUR","Surinam","TMN",2000,16.92
+"SUR","Surinam","TMN",2001,16.87
+"SUR","Surinam","TMN",2002,16.93
+"SUR","Surinam","TMN",2003,17.01
+"SUR","Surinam","TMN",2004,16.99
+"SUR","Surinam","TMN",2005,16.84
+"SUR","Surinam","TMN",2006,16.58
+"SUR","Surinam","TMN",2007,16.24
+"SUR","Surinam","TMN",2008,15.8
+"SUR","Surinam","TMN",2009,15.33
+"SUR","Surinam","TMN",2010,14.87
+"SUR","Surinam","TMN",2011,14.4
+"SUR","Surinam","TMN",2012,14.01
+"SUR","Surinam","TMN",2013,13.64
+"SUR","Surinam","TMN",2014,13.29
+"SUR","Surinam","TMN",2015,12.91
+"SUR","Surinam","TMN",2016,12.49
+"SUR","Surinam","TMN",2017,12.12
+"SUR","Surinam","TMN",2018,11.77
+"SUR","Surinam","TMN",2019,11.4
+"SUR","Surinam","TMN",2020,11.04
+"SUR","Surinam","TMN",2021,10.67
+"SUR","Surinam","TMN",2022,10.32
+"SUR","Surinam","TMN",2023,9.99
+"SUR","Surinam","TMN",2024,9.67
+"SUR","Surinam","TMI",2000,27.35
+"SUR","Surinam","TMI",2001,26.49
+"SUR","Surinam","TMI",2002,25.75
+"SUR","Surinam","TMI",2003,25.02
+"SUR","Surinam","TMI",2004,24.36
+"SUR","Surinam","TMI",2005,23.75
+"SUR","Surinam","TMI",2006,23.18
+"SUR","Surinam","TMI",2007,22.63
+"SUR","Surinam","TMI",2008,22.11
+"SUR","Surinam","TMI",2009,21.62
+"SUR","Surinam","TMI",2010,21.17
+"SUR","Surinam","TMI",2011,20.74
+"SUR","Surinam","TMI",2012,20.31
+"SUR","Surinam","TMI",2013,19.88
+"SUR","Surinam","TMI",2014,19.45
+"SUR","Surinam","TMI",2015,19.01
+"SUR","Surinam","TMI",2016,18.57
+"SUR","Surinam","TMI",2017,18.04
+"SUR","Surinam","TMI",2018,17.58
+"SUR","Surinam","TMI",2019,17.11
+"SUR","Surinam","TMI",2020,16.64
+"SUR","Surinam","TMI",2021,16.17
+"SUR","Surinam","TMI",2022,15.64
+"SUR","Surinam","TMI",2023,15.19
+"SUR","Surinam","TMI",2024,14.76
+"TTO","Trinidad y Tobago","TMN",2000,19.77
+"TTO","Trinidad y Tobago","TMN",2001,19.53
+"TTO","Trinidad y Tobago","TMN",2002,19.27
+"TTO","Trinidad y Tobago","TMN",2003,19.02
+"TTO","Trinidad y Tobago","TMN",2004,18.74
+"TTO","Trinidad y Tobago","TMN",2005,18.44
+"TTO","Trinidad y Tobago","TMN",2006,18.15
+"TTO","Trinidad y Tobago","TMN",2007,17.83
+"TTO","Trinidad y Tobago","TMN",2008,17.52
+"TTO","Trinidad y Tobago","TMN",2009,17.2
+"TTO","Trinidad y Tobago","TMN",2010,16.89
+"TTO","Trinidad y Tobago","TMN",2011,16.61
+"TTO","Trinidad y Tobago","TMN",2012,16.34
+"TTO","Trinidad y Tobago","TMN",2013,16.06
+"TTO","Trinidad y Tobago","TMN",2014,15.77
+"TTO","Trinidad y Tobago","TMN",2015,15.46
+"TTO","Trinidad y Tobago","TMN",2016,15.17
+"TTO","Trinidad y Tobago","TMN",2017,14.87
+"TTO","Trinidad y Tobago","TMN",2018,14.58
+"TTO","Trinidad y Tobago","TMN",2019,14.3
+"TTO","Trinidad y Tobago","TMN",2020,14.01
+"TTO","Trinidad y Tobago","TMN",2021,13.7
+"TTO","Trinidad y Tobago","TMN",2022,13.36
+"TTO","Trinidad y Tobago","TMN",2023,12.98
+"TTO","Trinidad y Tobago","TMN",2024,12.64
+"TTO","Trinidad y Tobago","TMI",2000,26.25
+"TTO","Trinidad y Tobago","TMI",2001,25.92
+"TTO","Trinidad y Tobago","TMI",2002,25.59
+"TTO","Trinidad y Tobago","TMI",2003,25.21
+"TTO","Trinidad y Tobago","TMI",2004,24.84
+"TTO","Trinidad y Tobago","TMI",2005,24.45
+"TTO","Trinidad y Tobago","TMI",2006,24.06
+"TTO","Trinidad y Tobago","TMI",2007,23.66
+"TTO","Trinidad y Tobago","TMI",2008,23.28
+"TTO","Trinidad y Tobago","TMI",2009,22.92
+"TTO","Trinidad y Tobago","TMI",2010,22.49
+"TTO","Trinidad y Tobago","TMI",2011,22.09
+"TTO","Trinidad y Tobago","TMI",2012,21.69
+"TTO","Trinidad y Tobago","TMI",2013,21.32
+"TTO","Trinidad y Tobago","TMI",2014,20.94
+"TTO","Trinidad y Tobago","TMI",2015,20.57
+"TTO","Trinidad y Tobago","TMI",2016,20.23
+"TTO","Trinidad y Tobago","TMI",2017,19.88
+"TTO","Trinidad y Tobago","TMI",2018,19.52
+"TTO","Trinidad y Tobago","TMI",2019,19.16
+"TTO","Trinidad y Tobago","TMI",2020,18.83
+"TTO","Trinidad y Tobago","TMI",2021,18.43
+"TTO","Trinidad y Tobago","TMI",2022,17.99
+"TTO","Trinidad y Tobago","TMI",2023,17.52
+"TTO","Trinidad y Tobago","TMI",2024,17.02
+"URY","Uruguay","TMN",2000,8.47
+"URY","Uruguay","TMN",2001,8.37
+"URY","Uruguay","TMN",2002,8.23
+"URY","Uruguay","TMN",2003,8.03
+"URY","Uruguay","TMN",2004,7.72
+"URY","Uruguay","TMN",2005,7.29
+"URY","Uruguay","TMN",2006,6.75
+"URY","Uruguay","TMN",2007,6.14
+"URY","Uruguay","TMN",2008,5.53
+"URY","Uruguay","TMN",2009,5.08
+"URY","Uruguay","TMN",2010,4.9
+"URY","Uruguay","TMN",2011,4.93
+"URY","Uruguay","TMN",2012,5
+"URY","Uruguay","TMN",2013,5.03
+"URY","Uruguay","TMN",2014,5.03
+"URY","Uruguay","TMN",2015,4.99
+"URY","Uruguay","TMN",2016,4.93
+"URY","Uruguay","TMN",2017,4.88
+"URY","Uruguay","TMN",2018,4.85
+"URY","Uruguay","TMN",2019,4.77
+"URY","Uruguay","TMN",2020,4.61
+"URY","Uruguay","TMN",2021,4.39
+"URY","Uruguay","TMN",2022,4.21
+"URY","Uruguay","TMN",2023,4.1
+"URY","Uruguay","TMN",2024,4.05
+"URY","Uruguay","TMI",2000,14.71
+"URY","Uruguay","TMI",2001,14.33
+"URY","Uruguay","TMI",2002,13.98
+"URY","Uruguay","TMI",2003,13.59
+"URY","Uruguay","TMI",2004,13.08
+"URY","Uruguay","TMI",2005,12.42
+"URY","Uruguay","TMI",2006,11.67
+"URY","Uruguay","TMI",2007,10.92
+"URY","Uruguay","TMI",2008,10.23
+"URY","Uruguay","TMI",2009,9.66
+"URY","Uruguay","TMI",2010,9.21
+"URY","Uruguay","TMI",2011,8.85
+"URY","Uruguay","TMI",2012,8.54
+"URY","Uruguay","TMI",2013,8.22
+"URY","Uruguay","TMI",2014,7.88
+"URY","Uruguay","TMI",2015,7.51
+"URY","Uruguay","TMI",2016,7.13
+"URY","Uruguay","TMI",2017,6.77
+"URY","Uruguay","TMI",2018,6.47
+"URY","Uruguay","TMI",2019,6.25
+"URY","Uruguay","TMI",2020,6.12
+"URY","Uruguay","TMI",2021,6.07
+"URY","Uruguay","TMI",2022,6.09
+"URY","Uruguay","TMI",2023,6.13
+"URY","Uruguay","TMI",2024,6.17
+"USA","Estados Unidos","TMN",2000,4.63
+"USA","Estados Unidos","TMN",2001,4.65
+"USA","Estados Unidos","TMN",2002,4.65
+"USA","Estados Unidos","TMN",2003,4.61
+"USA","Estados Unidos","TMN",2004,4.54
+"USA","Estados Unidos","TMN",2005,4.48
+"USA","Estados Unidos","TMN",2006,4.42
+"USA","Estados Unidos","TMN",2007,4.34
+"USA","Estados Unidos","TMN",2008,4.23
+"USA","Estados Unidos","TMN",2009,4.14
+"USA","Estados Unidos","TMN",2010,4.09
+"USA","Estados Unidos","TMN",2011,4.07
+"USA","Estados Unidos","TMN",2012,4.05
+"USA","Estados Unidos","TMN",2013,4.02
+"USA","Estados Unidos","TMN",2014,3.96
+"USA","Estados Unidos","TMN",2015,3.89
+"USA","Estados Unidos","TMN",2016,3.82
+"USA","Estados Unidos","TMN",2017,3.78
+"USA","Estados Unidos","TMN",2018,3.77
+"USA","Estados Unidos","TMN",2019,3.74
+"USA","Estados Unidos","TMN",2020,3.64
+"USA","Estados Unidos","TMN",2021,3.52
+"USA","Estados Unidos","TMN",2022,3.48
+"USA","Estados Unidos","TMN",2023,3.55
+"USA","Estados Unidos","TMN",2024,3.65
+"USA","Estados Unidos","TMI",2000,7.12
+"USA","Estados Unidos","TMI",2001,7.03
+"USA","Estados Unidos","TMI",2002,6.96
+"USA","Estados Unidos","TMI",2003,6.9
+"USA","Estados Unidos","TMI",2004,6.83
+"USA","Estados Unidos","TMI",2005,6.76
+"USA","Estados Unidos","TMI",2006,6.68
+"USA","Estados Unidos","TMI",2007,6.59
+"USA","Estados Unidos","TMI",2008,6.47
+"USA","Estados Unidos","TMI",2009,6.35
+"USA","Estados Unidos","TMI",2010,6.23
+"USA","Estados Unidos","TMI",2011,6.11
+"USA","Estados Unidos","TMI",2012,6.01
+"USA","Estados Unidos","TMI",2013,5.92
+"USA","Estados Unidos","TMI",2014,5.83
+"USA","Estados Unidos","TMI",2015,5.76
+"USA","Estados Unidos","TMI",2016,5.69
+"USA","Estados Unidos","TMI",2017,5.62
+"USA","Estados Unidos","TMI",2018,5.57
+"USA","Estados Unidos","TMI",2019,5.52
+"USA","Estados Unidos","TMI",2020,5.5
+"USA","Estados Unidos","TMI",2021,5.49
+"USA","Estados Unidos","TMI",2022,5.49
+"USA","Estados Unidos","TMI",2023,5.49
+"USA","Estados Unidos","TMI",2024,5.48

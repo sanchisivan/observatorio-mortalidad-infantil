@@ -1,0 +1,6 @@
+Colocar en esta carpeta los logos institucionales (FBCB-UNL, ANLIS, INER) en SVG o PNG.
+
+- Se muestran automáticamente en el pie de página, en orden alfabético de nombre de archivo.
+- El pie es oscuro: usar las versiones en blanco o en negativo.
+- Si existe un archivo llamado "encabezado.svg" o "encabezado.png", reemplaza a la marca
+  del encabezado (el encabezado es claro: usar una versión en color, de unos 40 px de alto).
