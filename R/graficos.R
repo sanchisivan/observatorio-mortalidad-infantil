@@ -136,7 +136,7 @@ informe_html <- function(archivo, titulo, subtitulo, x, y, r, id_metodo, compara
     sprintf("<h1>%s</h1><p class='sub'>%s</p>", titulo, subtitulo),
     sprintf("<h2>Resultado: %s</h2>", r$metodo),
     svg_tendencia(x, y, r),
-    "<p class='nota'>Puntos: valores observados. Líneas: tendencia ajustada de cada tramo (verde, descenso; gris, estable; magenta, aumento). El asterisco indica p &lt; 0,05.</p>",
+    "<p class='nota'>Puntos: valores observados. Líneas: tendencia ajustada de cada tramo (azul, descenso; gris, estable; rojo, aumento). El asterisco indica p &lt; 0,05.</p>",
     tabla_tramos_html(r$tramos, chips = FALSE),
     if (length(r$notas)) paste0("<ul class='nota'>", paste0("<li>", r$notas, "</li>", collapse = ""), "</ul>") else "",
     sprintf("<h3>Sobre este método</h3><p>%s</p><p><b>Cómo elige los quiebres.</b> %s</p><p><b>Limitaciones.</b> %s</p>", m$que, m$elige, m$limites),

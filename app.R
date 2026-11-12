@@ -81,12 +81,16 @@ tema <- bs_theme(version = 5, primary = "#009F2F", secondary = "#333C4E", bg = "
 LOGOS <- list.files(file.path("www", "logos"), pattern = "\\.(svg|png|jpe?g)$", ignore.case = TRUE)
 LOGO_ENCABEZADO <- LOGOS[grepl("^encabezado\\.", LOGOS, ignore.case = TRUE)]
 LOGOS_PIE <- setdiff(LOGOS, LOGO_ENCABEZADO)
-# Marca propia del observatorio: curva descendente sobre fondo petróleo
+# Marca del observatorio: par de huellas de pies de bebé
+PIE_SVG <- paste0(
+  '<path d="M16.2 18.2 C13.6 22.4 13.9 29.6 17.6 32.6 C21 35.2 25.4 33.2 25.9 28.6 C26.3 24.9 24.9 22.2 25.4 19.4 C25.9 16.6 23.4 14.9 20.9 15.2 C18.8 15.4 17.2 16.6 16.2 18.2 Z"/>',
+  '<circle cx="24.4" cy="11.4" r="2.5"/><circle cx="20.3" cy="10.1" r="1.8"/><circle cx="16.9" cy="10.9" r="1.5"/>',
+  '<circle cx="14.2" cy="12.7" r="1.3"/><circle cx="12.5" cy="15.3" r="1.1"/>')
 MARCA_SVG <- paste0(
   '<svg class="marca-icono" viewBox="0 0 40 40" role="img" aria-label="Observatorio de Mortalidad Infantil">',
   '<rect x="1" y="1" width="38" height="38" rx="9" fill="#0E4D64"/>',
-  '<path d="M9 11 C16 12 17 25 30 28" fill="none" stroke="#ffffff" stroke-width="3.6" stroke-linecap="round"/>',
-  '<circle cx="30" cy="28" r="3.6" fill="#B5C800"/></svg>')
+  '<g fill="#B5C800" transform="translate(14.6 24.6) scale(0.66) translate(-19.2 -21.6)">', PIE_SVG, '</g>',
+  '<g fill="#ffffff" transform="translate(25.4 16.8) scale(-0.66 0.66) translate(-19.2 -21.6)">', PIE_SVG, '</g></svg>')
 
 tarjeta <- function(titulo, sub = NULL, ..., pie = NULL, alto = NULL) {
   card(height = alto, full_screen = TRUE,
@@ -165,8 +169,8 @@ panel_inicio <- div(class = "contenedor",
   div(class = "accesos",
     acceso("ir_arg", "Argentina", "Evolución, causas y qué pasó desde 2020.", "t-verde"),
     acceso("ir_prov", "Provincias", "Mapa, ranking y evolución de cada jurisdicción.", "t-petroleo"),
-    acceso("ir_pais", "Países", "La Argentina en el contexto de América.", "t-lima"),
-    acceso("ir_tend", "Tendencias", "Análisis estadístico con distintos métodos.", "t-pizarra"))
+    acceso("ir_tend", "Tendencias", "Análisis estadístico con distintos métodos.", "t-pizarra"),
+    acceso("ir_pais", "Países", "La Argentina en el contexto de América.", "t-lima"))
 )
 
 panel_argentina <- div(class = "contenedor",
@@ -371,7 +375,7 @@ panel_contacto <- div(class = "contenedor",
     card(card_body(class = "contacto-tarjeta",
       div(class = "contacto-kicker", "Desarrollo y propósito"),
       h2("Un observatorio para seguir la mortalidad infantil en la Argentina"),
-      p("Este sitio retoma el Observatorio de mortalidad infantil en Argentina, una línea de trabajo del Área de Epidemiología y Salud Pública de la Facultad de Bioquímica y Ciencias Biológicas (Universidad Nacional del Litoral), desarrollada en coordinación con el Instituto Nacional de Enfermedades Respiratorias «Dr. Emilio Coni» (ANLIS) y la Dirección de Estadísticas e Información de Salud."),
+      p("Este sitio retoma el Observatorio de mortalidad infantil en Argentina, una línea de trabajo de la Cátedra de Epidemiología y Salud Pública de la Facultad de Bioquímica y Ciencias Biológicas (FBCB-UNL), desarrollada en coordinación con el Instituto Nacional de Enfermedades Respiratorias «Dr. Emilio Coni» (ANLIS) y la Dirección de Estadísticas e Información de Salud."),
       p("Su objetivo es describir la situación de la mortalidad infantil en el país, por lugar y características de la población, y su evolución en el tiempo, con estadísticas públicas que cualquiera puede consultar y descargar."))),
     card(card_body(class = "contacto-tarjeta contacto-acento",
       div(class = "contacto-kicker", "Conceptualización y desarrollo del sistema"),
@@ -381,11 +385,12 @@ panel_contacto <- div(class = "contenedor",
         p("Instituto Nacional de Enfermedades Respiratorias «Dr. Emilio Coni» (ANLIS) · Cátedra de Epidemiología y Salud Pública, FBCB-UNL.")),
       div(class = "contacto-persona",
         p(class = "contacto-nombre", "Iván Sanchis"),
-        p("Facultad de Bioquímica y Ciencias Biológicas (FBCB), Universidad Nacional del Litoral (UNL).")),
+        p("Facultad de Bioquímica y Ciencias Biológicas, FBCB-UNL.")),
       div(class = "contacto-consultas",
         div(class = "contacto-kicker", "Consultas y sugerencias"),
         p(style = "margin-bottom:0", "Para consultas, sugerencias o comentarios sobre el observatorio, escribinos a ",
-          tags$a(href = "mailto:sanchisivan@fbcb.unl.edu.ar", "sanchisivan@fbcb.unl.edu.ar"), "."))))),
+          tags$a(href = "mailto:sanchisivan@fbcb.unl.edu.ar", "sanchisivan@fbcb.unl.edu.ar"), " o a ",
+          tags$a(href = "mailto:jcbossio29@gmail.com", "jcbossio29@gmail.com"), "."))))),
   card(card_body(class = "contacto-tarjeta",
     div(class = "contacto-kicker", "Aspectos técnicos"),
     h2("Componentes principales de la plataforma"),
@@ -397,8 +402,8 @@ panel_contacto <- div(class = "contenedor",
                     tags$a(href = "https://github.com/sanchisivan/observatorio-mortalidad-infantil", target = "_blank", rel = "noopener", "GitHub"))))),
   h2(class = "seccion", "Instituciones participantes"),
   div(class = "contacto-grilla contacto-orgs",
-    contacto_org("FBCB · Universidad Nacional del Litoral", "Área de Epidemiología y Salud Pública de la Facultad de Bioquímica y Ciencias Biológicas.",
-                 "https://www.fbcb.unl.edu.ar/investigacion/epidemiologia-y-salud-publica/", "Sitio del Área"),
+    contacto_org("FBCB-UNL", "Cátedra de Epidemiología y Salud Pública, Facultad de Bioquímica y Ciencias Biológicas, Universidad Nacional del Litoral.",
+                 "https://www.fbcb.unl.edu.ar/investigacion/epidemiologia-y-salud-publica/", "Epidemiología y Salud Pública en la FBCB"),
     contacto_org("INER «Dr. Emilio Coni»", "Instituto Nacional de Enfermedades Respiratorias, dependiente de ANLIS, con sede en Santa Fe.",
                  "https://www.anlis.gob.ar/iner/", "Sitio INER"),
     contacto_org("ANLIS y Ministerio de Salud", "Administración Nacional de Laboratorios e Institutos de Salud «Dr. Carlos Malbrán», Ministerio de Salud de la Nación.",
@@ -411,7 +416,7 @@ ui <- page_navbar(
     if (length(LOGO_ENCABEZADO)) tags$img(class = "marca-logo", src = file.path("logos", LOGO_ENCABEZADO[1]), alt = "")
     else HTML(MARCA_SVG),
     span(class = "marca-texto", span("Observatorio de Mortalidad Infantil"),
-         span("Argentina · Epidemiología y Salud Pública, FBCB-UNL"))),
+         span("Cátedra de Epidemiología y Salud Pública, FBCB-UNL"))),
   window_title = "Observatorio de Mortalidad Infantil · Argentina",
   id = "nav", theme = tema, lang = "es", fillable = FALSE, bg = "#ffffff", inverse = FALSE,
   header = tagList(
@@ -419,16 +424,16 @@ ui <- page_navbar(
     div(class = "aviso-proto", "Prototipo en desarrollo: contenidos y resultados sujetos a revisión.")),
   footer = div(class = "pie", div(class = "pie-interior",
     div(tags$b("Observatorio de Mortalidad Infantil"),
-        "Área de Epidemiología y Salud Pública, Facultad de Bioquímica y Ciencias Biológicas (UNL) · INER «Emilio Coni» (ANLIS)", tags$br(),
+        "Cátedra de Epidemiología y Salud Pública, FBCB-UNL · INER «Dr. Emilio Coni» (ANLIS)", tags$br(),
         "Datos: DEIS, INDEC y UN IGME · Versión ", VERSION),
     if (length(LOGOS_PIE)) div(class = "pie-logos", lapply(LOGOS_PIE, function(f)
       tags$img(src = file.path("logos", f), alt = tools::file_path_sans_ext(f)))))),
   nav_panel("Inicio", value = "inicio", panel_inicio),
   nav_panel("Argentina", value = "argentina", panel_argentina),
   nav_panel("Provincias", value = "provincias", panel_provincias),
+  nav_panel("Tendencias", value = "tendencias", panel_tendencias),
   nav_panel("Desigualdad", value = "desigualdad", panel_desigualdad),
   nav_panel("Países", value = "paises", panel_paises),
-  nav_panel("Tendencias", value = "tendencias", panel_tendencias),
   nav_spacer(),
   nav_panel("Datos", value = "datos", panel_datos),
   nav_panel("Metodología", value = "metodologia", panel_metodologia),
@@ -475,7 +480,7 @@ server <- function(input, output, session) {
     if (input$a_modo == "tasa") return(graf_tres_tasas(d))
     if (input$a_modo == "nv") {
       p <- add_trace(plot_ly(d, x = ~anio), y = ~nacidos_vivos, type = "scatter", mode = "lines", name = "Nacidos vivos",
-                     line = linea(COL$pizarra, 2.5), fill = "tozeroy", fillcolor = rgba(COL$pizarra, 0.08),
+                     line = linea(COL$azul, 2.5), fill = "tozeroy", fillcolor = rgba(COL$azul, 0.10),
                      hovertemplate = "%{y:,.0f} nacidos vivos<extra></extra>")
       return(estilo(p, ytitulo = "Nacidos vivos", leyenda = FALSE))
     }
@@ -551,11 +556,11 @@ server <- function(input, output, session) {
     d <- o_datos()
     p <- plot_ly(d, x = ~anio)
     p <- add_ribbons(p, ymin = ~PI_LI, ymax = ~PI_LS, name = "Intervalo de predicción 95 %",
-                     fillcolor = rgba(COL$pizarra, 0.12), line = list(color = "rgba(0,0,0,0)"), hoverinfo = "skip")
+                     fillcolor = rgba(COL$azul, 0.14), line = list(color = "rgba(0,0,0,0)"), hoverinfo = "skip")
     p <- add_trace(p, y = ~esperadas, type = "scatter", mode = "lines", name = "Esperadas",
-                   line = linea(COL$pizarra, 2.5), hovertemplate = "%{y:,.0f}")
+                   line = linea(COL$azul, 2.5), hovertemplate = "%{y:,.0f}")
     p <- add_trace(p, y = ~observadas, type = "scatter", mode = "markers", name = "Observadas",
-                   marker = punto(COL$verde, 12), hovertemplate = "%{y:,.0f}")
+                   marker = punto(COL$naranja, 11), hovertemplate = "%{y:,.0f}")
     layout(estilo(p, ytitulo = "Defunciones", y0 = FALSE), xaxis = list(dtick = 1))
   })
   output$o_tabla <- renderUI({
@@ -627,7 +632,7 @@ server <- function(input, output, session) {
     d <- p_valores(); d <- d[order(d$valor), ]
     pais <- p_pais()
     p <- plot_ly(d, x = ~valor, y = ~jurisdiccion, type = "bar", orientation = "h",
-                 marker = list(color = COL$verde), text = fnum(d$valor), textposition = "outside",
+                 marker = list(color = COL$azul), text = fnum(d$valor), textposition = "outside",
                  textfont = list(color = COL$tinta2, size = 11), cliponaxis = FALSE,
                  hovertemplate = paste0("<b>%{y}</b><br>%{x:.1f} por 1.000 nacidos vivos<extra></extra>"))
     p <- estilo(p, leyenda = FALSE, hover = "closest", margen = list(l = 8, r = 40, t = 22, b = 30))
@@ -636,7 +641,7 @@ server <- function(input, output, session) {
                         tickfont = list(color = COL$tinta2, size = 11.5)),
            xaxis = list(showgrid = TRUE, gridcolor = COL$grilla, showline = FALSE, ticks = ""),
            shapes = list(list(type = "line", x0 = pais, x1 = pais, yref = "paper", y0 = 0, y1 = 1,
-                              line = list(color = COL$pizarra, width = 1.5))),
+                              line = list(color = COL$tinta, width = 1))),
            annotations = list(list(x = pais, y = 1, yref = "paper", yanchor = "bottom", showarrow = FALSE,
                                    text = sprintf("Argentina %s", fnum(pais)), font = list(size = 11.5, color = COL$tinta))))
   })
@@ -647,7 +652,7 @@ server <- function(input, output, session) {
     validate(need(diff(per) >= 1, "Elegí un período de al menos dos años."))
     n <- recortar(nac, per)
     p <- add_trace(plot_ly(), x = n$anio, y = n[[ind]], type = "scatter", mode = "lines", name = "Argentina",
-                   line = linea(COL$verde, 3), hovertemplate = "%{y:.1f}")
+                   line = linea(COL$azul, 3), hovertemplate = "%{y:.1f}")
     for (cd in names(cols)) {
       s <- recortar(tmi[tmi$cod == cd, ], per)
       p <- add_trace(p, x = s$anio, y = s[[ind]], type = "scatter", mode = "lines", name = s$jurisdiccion[1],
@@ -674,19 +679,19 @@ server <- function(input, output, session) {
       mini = min(a$TMI), pmin = a$jurisdiccion[which.min(a$TMI)])))
     p <- plot_ly(ex, x = ~anio)
     p <- add_trace(p, y = ~mini, type = "scatter", mode = "lines", name = "Provincia con la tasa más baja",
-                   line = linea("#62bd7d", 1.5), text = ~pmin, hovertemplate = "%{y:.1f} (%{text})")
+                   line = linea("#86b6ef", 1.5), text = ~pmin, hovertemplate = "%{y:.1f} (%{text})")
     p <- add_trace(p, y = ~maxi, type = "scatter", mode = "lines", name = "Provincia con la tasa más alta",
-                   line = linea("#62bd7d", 1.5), fill = "tonexty", fillcolor = rgba(COL$verde, 0.12),
+                   line = linea("#86b6ef", 1.5), fill = "tonexty", fillcolor = rgba(COL$azul, 0.12),
                    text = ~pmax, hovertemplate = "%{y:.1f} (%{text})")
     p <- add_trace(p, x = n$anio, y = n$TMI, type = "scatter", mode = "lines", name = "Argentina",
-                   line = linea(COL$verde, 3), hovertemplate = "%{y:.1f}")
+                   line = linea(COL$azul, 3), hovertemplate = "%{y:.1f}")
     estilo(p, ytitulo = "TMI por 1.000 nacidos vivos", margen = list(l = 48, r = 16, t = 30, b = 36))
   })
   mini_linea <- function(col, titulo, fmt) {
     d <- recortar(desig, input$d_per2)
     validate(need(nrow(d) >= 2, "Elegí un período de al menos dos años."))
     p <- add_trace(plot_ly(d, x = ~anio), y = d[[col]], type = "scatter", mode = "lines+markers",
-                   line = linea(COL$verde, 2), marker = punto(COL$verde, 6), hovertemplate = paste0(fmt, "<extra></extra>"))
+                   line = linea(COL$azul, 2), marker = punto(COL$azul, 6), hovertemplate = paste0(fmt, "<extra></extra>"))
     estilo(p, ytitulo = titulo, leyenda = FALSE, margen = list(l = 48, r = 12, t = 6, b = 28))
   }
   output$d_razon <- renderPlotly(mini_linea("razon_max_min", "Razón más alta / más baja", "%{y:.2f}"))
@@ -721,7 +726,7 @@ server <- function(input, output, session) {
     for (pa in setdiff(unique(d$pais), c("Argentina", names(cols)))) {
       s <- d[d$pais == pa, ]
       p <- add_trace(p, x = s$anio, y = s$valor, type = "scatter", mode = "lines", name = pa, showlegend = FALSE,
-                     line = linea("#d6d9de", 1), hovertemplate = paste0(pa, ": %{y:.1f}<extra></extra>"))
+                     line = linea("#d9d8d2", 1), hovertemplate = paste0(pa, ": %{y:.1f}<extra></extra>"))
     }
     for (pa in names(cols)) {
       s <- d[d$pais == pa, ]
@@ -730,7 +735,7 @@ server <- function(input, output, session) {
     }
     s <- d[d$pais == "Argentina", ]
     p <- add_trace(p, x = s$anio, y = s$valor, type = "scatter", mode = "lines", name = "Argentina", legendrank = 1,
-                   line = linea(COL$verde, 3.2), hovertemplate = "Argentina: %{y:.1f}<extra></extra>")
+                   line = linea(COL$azul, 3.2), hovertemplate = "Argentina: %{y:.1f}<extra></extra>")
     lim <- unname(stats::quantile(d$valor, 0.97))
     layout(estilo(p, hover = "closest", ytitulo = paste(NOMBRE_INDICADOR[[input$i_ind]], "por 1.000 nacidos vivos"),
                   margen = list(l = 48, r = 16, t = 30, b = 36)),
@@ -740,7 +745,7 @@ server <- function(input, output, session) {
   output$i_rank <- renderPlotly({
     d <- i_datos(); d <- d[d$anio == as.integer(input$i_anio), ]; d <- d[order(-d$valor), ]
     p <- plot_ly(d, x = ~valor, y = ~pais, type = "bar", orientation = "h",
-                 marker = list(color = ifelse(d$pais == "Argentina", COL$verde, "#c8ccd2")),
+                 marker = list(color = ifelse(d$pais == "Argentina", COL$azul, "#b7d3f6")),
                  text = fnum(d$valor), textposition = "outside", textfont = list(color = COL$tinta2, size = 11),
                  cliponaxis = FALSE, hovertemplate = "<b>%{y}</b><br>%{x:.1f} por 1.000 nacidos vivos<extra></extra>")
     p <- estilo(p, leyenda = FALSE, hover = "closest", margen = list(l = 8, r = 40, t = 8, b = 30))

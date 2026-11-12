@@ -1,6 +1,6 @@
 # =============================================================================
 #  Utilidades: formato de números, paleta y estilo común de los gráficos
-#  Paleta: verde, gris pizarra, azul petróleo y lima; tipografía Lato.
+#  Interfaz: verde, gris pizarra, azul petróleo y lima; tipografía Lato.
 # =============================================================================
 
 # ---- paleta -------------------------------------------------------------------
@@ -8,17 +8,18 @@ COL <- list(
   verde = "#009F2F", pizarra = "#333C4E", petroleo = "#0E4D64", lima = "#B5C800",
   tinta = "#2b3140", tinta2 = "#555b66", tenue = "#8a8f98",
   grilla = "#e6e8eb", eje = "#c8ccd2", superficie = "#ffffff",
-  azul = "#1f6fd0", naranja = "#eb6834", violeta = "#6250d6", amarillo = "#eda100",
-  magenta = "#d55181", gris = "#8a8f98"
+  azul = "#2a78d6", naranja = "#eb6834", aqua = "#1baf7a", amarillo = "#eda100",
+  magenta = "#e87ba4", verde_serie = "#008300", violeta = "#6250d6", rojo = "#e34948", gris = "#8a8f98"
 )
-# Colores de series: conjuntos verificados para daltonismo.
-COL_INDICADOR <- c(TMI = COL$verde, TMN = COL$azul, TMPN = COL$magenta)
-COL_CATEG <- c(COL$verde, COL$azul, COL$naranja, COL$violeta, COL$amarillo, COL$magenta)
-COL_CAUSA <- c(P = COL$verde, Q = COL$azul, J = COL$naranja, AB = COL$violeta, VY = COL$amarillo,
-               R = COL$magenta, OT = COL$gris)
-COL_TENDENCIA <- c(DESCENSO = COL$verde, ESTABLE = COL$tenue, AUMENTO = COL$magenta, `SIN DATOS` = COL$eje)
-ESCALA_MAPA <- list(c(0, "#dcf1e1"), c(0.25, "#9fd9b0"), c(0.5, "#4dbb6c"), c(0.75, "#078f33"), c(1, "#004e18"))
-RAMPA_ORDINAL <- c(Q1 = "#62bd7d", Q2 = "#2ea150", Q3 = "#067d2a", Q4 = "#004e18")
+# Colores de los gráficos (independientes de los colores de la interfaz).
+# Orden categórico verificado para daltonismo.
+COL_INDICADOR <- c(TMI = COL$azul, TMN = COL$naranja, TMPN = COL$aqua)
+COL_CATEG <- c(COL$azul, COL$naranja, COL$aqua, COL$amarillo, COL$magenta, COL$verde_serie, COL$violeta, COL$rojo)
+COL_CAUSA <- c(P = COL$azul, Q = COL$naranja, J = COL$aqua, AB = COL$amarillo, VY = COL$magenta,
+               R = COL$verde_serie, OT = COL$violeta)
+COL_TENDENCIA <- c(DESCENSO = COL$azul, ESTABLE = COL$tenue, AUMENTO = COL$rojo, `SIN DATOS` = COL$eje)
+ESCALA_MAPA <- list(c(0, "#cde2fb"), c(0.25, "#86b6ef"), c(0.5, "#3987e5"), c(0.75, "#1c5cab"), c(1, "#0d366b"))
+RAMPA_ORDINAL <- c(Q1 = "#86b6ef", Q2 = "#3987e5", Q3 = "#1c5cab", Q4 = "#0d366b")
 
 NOMBRE_INDICADOR <- c(TMI = "Mortalidad infantil", TMN = "Mortalidad neonatal", TMPN = "Mortalidad posneonatal")
 DESC_INDICADOR <- c(TMI = "menores de 1 año", TMN = "0 a 27 días de vida", TMPN = "28 días a 11 meses")

@@ -5,10 +5,9 @@ la Argentina, 1980–2024: evolución nacional, causas, provincias, desigualdad,
 con otros países de América y un módulo de análisis de tendencias con distintos métodos.
 Todos los datos pueden descargarse.
 
-Retoma el *Observatorio de mortalidad infantil en Argentina* del Área de Epidemiología y
-Salud Pública de la Facultad de Bioquímica y Ciencias Biológicas (Universidad Nacional del
-Litoral), en coordinación con el Instituto Nacional de Enfermedades Respiratorias
-«Emilio Coni» (ANLIS).
+Retoma el *Observatorio de mortalidad infantil en Argentina* de la Cátedra de Epidemiología y
+Salud Pública de la Facultad de Bioquímica y Ciencias Biológicas (FBCB-UNL), en coordinación
+con el Instituto Nacional de Enfermedades Respiratorias «Dr. Emilio Coni» (ANLIS).
 
 Versión 0.5 (noviembre de 2026).
 
@@ -19,9 +18,9 @@ Versión 0.5 (noviembre de 2026).
 | Inicio | Cifras clave y qué es la mortalidad infantil |
 | Argentina | Evolución 1980–2024, causas de defunción, defunciones observadas y esperadas desde 2020 |
 | Provincias | Mapa, ranking, evolución por jurisdicción y tabla |
+| Tendencias | Puntos de quiebre y variación anual porcentual con varios métodos, comparación e informe descargable |
 | Desigualdad | Brecha entre provincias, índice de Gini y cuartiles de NBI |
 | Países | Argentina y otros 26 países de América (UN IGME) |
-| Tendencias | Puntos de quiebre y variación anual porcentual con varios métodos, comparación e informe descargable |
 | Datos | Descarga de todas las bases (CSV y Excel) |
 | Metodología | Fuentes, definiciones, métodos y limitaciones |
 | Contacto | Propósito, equipo responsable, consultas e instituciones |
@@ -108,7 +107,6 @@ Conceptualización y desarrollo del sistema:
 
 - **Juan Carlos Bossio** — Instituto Nacional de Enfermedades Respiratorias «Dr. Emilio Coni»
   (ANLIS) y Cátedra de Epidemiología y Salud Pública, FBCB-UNL.
-- **Iván Sanchis** — Facultad de Bioquímica y Ciencias Biológicas (FBCB), Universidad Nacional
-  del Litoral (UNL).
+- **Iván Sanchis** — Facultad de Bioquímica y Ciencias Biológicas, FBCB-UNL.
 
-Consultas y sugerencias: sanchisivan@fbcb.unl.edu.ar
+Consultas y sugerencias: sanchisivan@fbcb.unl.edu.ar o jcbossio29@gmail.com

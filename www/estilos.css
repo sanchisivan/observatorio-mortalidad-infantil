@@ -57,8 +57,8 @@ h1, h2, h3, h4, h5 { color: var(--pizarra); }
 .cifra-etiqueta { color: var(--tinta2); font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; font-weight: 700; }
 .cifra-valor { font-size: 2.1rem; font-weight: 900; color: var(--pizarra); line-height: 1.2; }
 .cifra-detalle { color: var(--tenue); font-size: .82rem; }
-.cifra.tmi { border-top-color: #009F2F; } .cifra.tmn { border-top-color: #1f6fd0; }
-.cifra.tmpn { border-top-color: #d55181; } .cifra.neutra { border-top-color: var(--pizarra); }
+.cifra.tmi { border-top-color: #2a78d6; } .cifra.tmn { border-top-color: #eb6834; }
+.cifra.tmpn { border-top-color: #1baf7a; } .cifra.neutra { border-top-color: var(--pizarra); }
 
 /* ---- tarjetas y títulos ---- */
 .card { border: 1px solid var(--borde); border-radius: 0; box-shadow: none; }
@@ -140,7 +140,7 @@ p.subseccion-bajada { color: var(--tinta2); font-size: .93rem; max-width: 85ch; 
 .tabla-tramos td { border-bottom: 1px solid var(--borde); padding: .45rem .5rem; font-variant-numeric: tabular-nums; color: var(--tinta); }
 .tabla-tramos td:nth-child(n+3) { white-space: nowrap; }
 .chip { display: inline-block; font-size: .78rem; font-weight: 700; padding: .12rem .6rem; white-space: nowrap; }
-.chip-desc { background: #e1f4e6; color: #00661f; } .chip-est { background: #eceef0; color: #555b66; } .chip-aum { background: #fbe3ec; color: #9c2452; }
+.chip-desc { background: #e3eefb; color: #184f95; } .chip-est { background: #eceef0; color: #555b66; } .chip-aum { background: #fbe4e4; color: #a12626; }
 .estado-metodo { font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; padding: .12rem .55rem; margin-left: .4rem; vertical-align: middle; }
 .estado-metodo.defecto { background: var(--verde); color: #fff; } .estado-metodo.desarrollo { background: var(--lima); color: #2b3140; }
 .estado-metodo.otro { background: #eceef0; color: #555b66; }
@@ -226,3 +226,6 @@ select.shiny-input-select.form-control { -webkit-appearance: none; appearance: n
 .contacto-tarjeta .contacto-persona p { margin-bottom: .5rem; }
 .contacto-consultas { border-top: 1px solid var(--borde); margin-top: .8rem; padding-top: .7rem; font-size: .92rem; color: var(--tinta); }
 .contacto-consultas a { font-weight: 700; }
+/* menú en una sola línea en pantallas de escritorio */
+.navbar-brand { margin-right: 1.2rem; }
+.navbar .nav-link { padding: .45rem .55rem !important; font-size: .93rem; }
