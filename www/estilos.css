@@ -228,3 +228,4 @@ select.shiny-input-select.form-control { -webkit-appearance: none; appearance: n
 /* menú en una sola línea en pantallas de escritorio */
 .navbar-brand { margin-right: 1.2rem; }
 .navbar .nav-link { padding: .45rem .55rem !important; font-size: .93rem; }
+.contacto-enlaces { display: flex; gap: 1.2rem; flex-wrap: wrap; }

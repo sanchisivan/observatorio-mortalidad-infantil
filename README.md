@@ -105,8 +105,8 @@ reutilizarlos, citar la fuente original.
 
 Conceptualización y desarrollo del sistema:
 
-- **Juan Carlos Bossio** — Instituto Nacional de Enfermedades Respiratorias «Dr. Emilio Coni»
+- **Dr. Juan Carlos Bossio** — Instituto Nacional de Enfermedades Respiratorias «Dr. Emilio Coni»
   (ANLIS) y Cátedra de Epidemiología y Salud Pública, FBCB-UNL.
-- **Iván Sanchis** — Facultad de Bioquímica y Ciencias Biológicas, FBCB-UNL.
+- **Dr. Iván Sanchis** — Facultad de Bioquímica y Ciencias Biológicas, FBCB-UNL.
 
 Consultas y sugerencias: sanchisivan@fbcb.unl.edu.ar o jcbossio29@gmail.com

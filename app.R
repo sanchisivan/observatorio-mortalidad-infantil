@@ -351,9 +351,10 @@ panel_metodologia <- div(class = "contenedor", style = "max-width:920px",
 )
 
 contacto_item <- function(titulo, ...) div(class = "contacto-item", div(class = "contacto-item-titulo", titulo), p(...))
-contacto_org <- function(titulo, texto, url, enlace) {
+contacto_org <- function(titulo, texto, enlaces) {
   div(class = "contacto-item", div(class = "contacto-item-titulo", titulo), p(texto),
-      tags$a(href = url, target = "_blank", rel = "noopener", enlace))
+      div(class = "contacto-enlaces", lapply(names(enlaces), function(n)
+        tags$a(href = enlaces[[n]], target = "_blank", rel = "noopener", n))))
 }
 
 panel_contacto <- div(class = "contenedor",
@@ -371,10 +372,10 @@ panel_contacto <- div(class = "contenedor",
       div(class = "contacto-kicker", "Conceptualización y desarrollo del sistema"),
       h2("Equipo responsable"),
       div(class = "contacto-persona",
-        p(class = "contacto-nombre", "Juan Carlos Bossio"),
+        p(class = "contacto-nombre", "Dr. Juan Carlos Bossio"),
         p("Instituto Nacional de Enfermedades Respiratorias «Dr. Emilio Coni» (ANLIS) · Cátedra de Epidemiología y Salud Pública, FBCB-UNL.")),
       div(class = "contacto-persona",
-        p(class = "contacto-nombre", "Iván Sanchis"),
+        p(class = "contacto-nombre", "Dr. Iván Sanchis"),
         p("Facultad de Bioquímica y Ciencias Biológicas, FBCB-UNL.")),
       div(class = "contacto-consultas",
         div(class = "contacto-kicker", "Consultas y sugerencias"),
@@ -393,11 +394,10 @@ panel_contacto <- div(class = "contenedor",
   h2(class = "seccion", "Instituciones participantes"),
   div(class = "contacto-grilla contacto-orgs",
     contacto_org("FBCB-UNL", "Cátedra de Epidemiología y Salud Pública, Facultad de Bioquímica y Ciencias Biológicas, Universidad Nacional del Litoral.",
-                 "https://www.fbcb.unl.edu.ar/investigacion/epidemiologia-y-salud-publica/", "Epidemiología y Salud Pública en la FBCB"),
-    contacto_org("INER «Dr. Emilio Coni»", "Instituto Nacional de Enfermedades Respiratorias, dependiente de ANLIS, con sede en Santa Fe.",
-                 "https://www.anlis.gob.ar/iner/", "Sitio INER"),
-    contacto_org("ANLIS y Ministerio de Salud", "Administración Nacional de Laboratorios e Institutos de Salud «Dr. Carlos Malbrán», Ministerio de Salud de la Nación.",
-                 "https://www.argentina.gob.ar/salud/anlis", "Sitio ANLIS")),
+                 c("Epidemiología y Salud Pública en la FBCB" = "https://www.fbcb.unl.edu.ar/investigacion/epidemiologia-y-salud-publica/")),
+    contacto_org("INER «Dr. Emilio Coni» · ANLIS · Ministerio de Salud",
+                 "Instituto Nacional de Enfermedades Respiratorias «Dr. Emilio Coni», con sede en Santa Fe, de la Administración Nacional de Laboratorios e Institutos de Salud «Dr. Carlos G. Malbrán» (ANLIS), Ministerio de Salud de la Nación.",
+                 c("Sitio INER" = "https://www.anlis.gob.ar/iner/", "Sitio ANLIS" = "https://www.argentina.gob.ar/salud/anlis"))),
   p(class = "fuente", style = "margin-top:1.2rem", "Antecedente: Bossio JC, Sanchis I, Herrero MB, Armando GA, Arias SJ. Mortalidad infantil y desigualdades sociales en Argentina, 1980-2017. Rev Panam Salud Publica. 2020;44:e127. · Versión ", VERSION)
 )
 
