@@ -229,3 +229,17 @@ select.shiny-input-select.form-control { -webkit-appearance: none; appearance: n
 .navbar-brand { margin-right: 1.2rem; }
 .navbar .nav-link { padding: .45rem .55rem !important; font-size: .93rem; }
 .contacto-enlaces { display: flex; gap: 1.2rem; flex-wrap: wrap; }
+
+/* ---- alineación de controles y encabezados de tarjetas ---- */
+.card .card-header, .bslib-card .card-header { display: flex !important; flex-direction: column !important; align-items: flex-start !important; justify-content: flex-start !important; gap: 0 !important; }
+.card .card-header .sub { margin-top: .15rem; }
+.filtros { align-items: flex-end; column-gap: 1.6rem; row-gap: .3rem; }
+.filtros.internos { margin-bottom: 0; }
+.filtros .shiny-input-container, .filtros .form-group { margin-bottom: .6rem; }
+.filtros .shiny-options-group { min-height: 38px; display: flex; align-items: center; flex-wrap: wrap; column-gap: 1.1rem; }
+.filtros .shiny-options-group .radio-inline, .filtros .shiny-options-group .form-check-inline, .filtros .shiny-options-group .form-check { margin: 0; }
+.filtros .btn-descarga { min-height: 38px; display: inline-flex; align-items: center; gap: .35rem; margin-bottom: .6rem; }
+.pila-casillas { margin-bottom: .55rem; }
+.pila-casillas .shiny-input-container { width: auto !important; margin-bottom: .15rem !important; }
+.pila-casillas .checkbox, .pila-casillas .form-check, .pila-casillas label { white-space: nowrap; margin-bottom: 0; }
+.filtros .irs--shiny { margin-bottom: -.2rem; }
