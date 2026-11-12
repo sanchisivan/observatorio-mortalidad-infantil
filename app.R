@@ -1,5 +1,5 @@
 # =============================================================================
-#  Observatorio de Mortalidad Infantil en Argentina — prototipo Shiny (v0.2)
+#  Observatorio de Mortalidad Infantil en Argentina — aplicación Shiny
 #
 #  Ejecutar:  shiny::runApp("observatorio_tmi")
 #  Paquetes:  shiny, bslib, plotly, DT, strucchange, jsonlite, writexl
@@ -9,7 +9,7 @@ library(shiny)
 library(bslib)
 library(plotly)
 
-VERSION <- "0.4 (prototipo, noviembre de 2026)"
+VERSION <- "0.5 (noviembre de 2026)"
 
 # ---- datos ---------------------------------------------------------------------
 cod2 <- function(v) sprintf("%02d", as.integer(v))
@@ -77,7 +77,7 @@ tema <- bs_theme(version = 5, primary = "#009F2F", secondary = "#333C4E", bg = "
                                              "Helvetica Neue", "Arial", "sans-serif"),
                  "border-radius" = "0", "font-size-base" = "0.97rem", "link-color" = "#00802a")
 
-# Logos institucionales opcionales: archivos colocados en www/logos (ver LEEME.txt)
+# Logos institucionales opcionales: archivos colocados en www/logos
 LOGOS <- list.files(file.path("www", "logos"), pattern = "\\.(svg|png|jpe?g)$", ignore.case = TRUE)
 LOGO_ENCABEZADO <- LOGOS[grepl("^encabezado\\.", LOGOS, ignore.case = TRUE)]
 LOGOS_PIE <- setdiff(LOGOS, LOGO_ENCABEZADO)
@@ -218,7 +218,7 @@ panel_provincias <- div(class = "contenedor",
   layout_columns(col_widths = c(5, 7),
     tarjeta(textOutput("p_tit_mapa", inline = TRUE), "Tasa por 1.000 nacidos vivos. Clic en una provincia para ver su evolución",
             plotlyOutput("p_mapa", height = "560px"),
-            pie = "Cartografía: Natural Earth (provisoria; la versión final usará la del Instituto Geográfico Nacional)."),
+            pie = "Cartografía: Natural Earth."),
     tarjeta("Ranking de jurisdicciones", "De mayor a menor tasa. La línea marca el valor del país",
             plotlyOutput("p_rank", height = "560px"))),
   tarjeta("Evolución por provincia", "Hasta cuatro jurisdicciones, comparadas con el total del país",
@@ -265,7 +265,7 @@ panel_paises <- div(class = "contenedor",
     tarjeta(textOutput("i_tit_rank", inline = TRUE), "Tasa por 1.000 nacidos vivos, de menor a mayor",
             div(class = "filtros internos", sel_anio("i_anio", "Año", min(igme$anio), max(igme$anio))),
             plotlyOutput("i_rank", height = "480px"))),
-  p(class = "fuente", "Fuente: Grupo Interinstitucional de las Naciones Unidas para la Estimación de la Mortalidad en la Niñez (UN IGME), consulta del 6 de octubre de 2026. Son estimaciones armonizadas para comparar países: no coinciden exactamente con las cifras oficiales de la DEIS que se usan en el resto del observatorio. Por ahora se incluyen 27 países de América.")
+  p(class = "fuente", "Fuente: Grupo Interinstitucional de las Naciones Unidas para la Estimación de la Mortalidad en la Niñez (UN IGME), consulta del 6 de octubre de 2026. Son estimaciones armonizadas para comparar países: no coinciden exactamente con las cifras oficiales de la DEIS que se usan en el resto del observatorio. Incluye 27 países de América.")
 )
 
 panel_tendencias <- div(class = "contenedor",
@@ -335,7 +335,7 @@ panel_metodologia <- div(class = "contenedor", style = "max-width:920px",
         tags$li(tags$b("Nacidos vivos y defunciones: "), "Dirección de Estadísticas e Información de Salud (DEIS), Ministerio de Salud de la Nación. Estadísticas vitales (anuarios y datos abiertos), 1980–2024, por jurisdicción de residencia de la madre. La serie nacional corresponde al total del país."),
         tags$li(tags$b("Necesidades básicas insatisfechas: "), "INDEC, censos nacionales de población."),
         tags$li(tags$b("Comparación entre países: "), "UN IGME (UNICEF, OMS, Banco Mundial, División de Población de la ONU)."),
-        tags$li(tags$b("Cartografía: "), "Natural Earth, de dominio público (provisoria)."))),
+        tags$li(tags$b("Cartografía: "), "Natural Earth, de dominio público."))),
     accordion_panel("Definiciones",
       tags$ul(
         tags$li(tags$b("Tasa de mortalidad infantil (TMI): "), "defunciones de menores de un año por 1.000 nacidos vivos."),
@@ -353,12 +353,54 @@ panel_metodologia <- div(class = "contenedor", style = "max-width:920px",
         tags$li("La calidad y la cobertura del registro de nacimientos y defunciones variaron en el tiempo y entre jurisdicciones."),
         tags$li("Los valores p de los análisis de tendencia son orientativos cuando los cortes se eligen mirando los mismos datos."),
         tags$li("La implementación del test de permutaciones de Joinpoint es propia; para publicaciones se recomienda verificar con el programa del National Cancer Institute."))),
-    accordion_panel("Referencias", tags$ol(lapply(REFERENCIAS, tags$li))),
-    accordion_panel("Acerca del observatorio",
-      p("Este sitio retoma el Observatorio de mortalidad infantil en Argentina, una línea de trabajo del Área de Epidemiología y Salud Pública de la Facultad de Bioquímica y Ciencias Biológicas (Universidad Nacional del Litoral), desarrollada en coordinación con el Instituto Nacional de Enfermedades Respiratorias «Emilio Coni» (ANLIS) y la DEIS. Su objetivo es describir la situación de la mortalidad infantil en el país, por lugar y características de la población, y su evolución en el tiempo."),
-      p("Acompaña el artículo «Tendencias de la mortalidad infantil y desigualdades entre provincias en Argentina, 1980–2024» (Sanchis I, Armando GA, Bossio JC; en evaluación) y actualiza Bossio et al., Rev Panam Salud Publica 2020;44:e127."),
-      p("Código y datos del artículo: ", tags$a(href = "https://github.com/sanchisivan/infant-mortality-argentina-1980-2024", target = "_blank", "github.com/sanchisivan/infant-mortality-argentina-1980-2024")),
-      p(class = "fuente", paste("Versión", VERSION))))
+    accordion_panel("Referencias", tags$ol(lapply(REFERENCIAS, tags$li))))
+)
+
+contacto_item <- function(titulo, ...) div(class = "contacto-item", div(class = "contacto-item-titulo", titulo), p(...))
+contacto_org <- function(titulo, texto, url, enlace) {
+  div(class = "contacto-item", div(class = "contacto-item-titulo", titulo), p(texto),
+      tags$a(href = url, target = "_blank", rel = "noopener", enlace))
+}
+
+panel_contacto <- div(class = "contenedor",
+  div(class = "contacto-cabecera",
+    div(class = "antetitulo", "Observatorio de Mortalidad Infantil"),
+    h1("Contacto, desarrollo e instituciones"),
+    p("Información institucional, propósito del observatorio, aspectos técnicos y datos de contacto.")),
+  layout_columns(col_widths = c(7, 5),
+    card(card_body(class = "contacto-tarjeta",
+      div(class = "contacto-kicker", "Desarrollo y propósito"),
+      h2("Un observatorio para seguir la mortalidad infantil en la Argentina"),
+      p("Este sitio retoma el Observatorio de mortalidad infantil en Argentina, una línea de trabajo del Área de Epidemiología y Salud Pública de la Facultad de Bioquímica y Ciencias Biológicas (Universidad Nacional del Litoral), desarrollada en coordinación con el Instituto Nacional de Enfermedades Respiratorias «Dr. Emilio Coni» (ANLIS) y la Dirección de Estadísticas e Información de Salud."),
+      p("Su objetivo es describir la situación de la mortalidad infantil en el país, por lugar y características de la población, y su evolución en el tiempo, con estadísticas públicas que cualquiera puede consultar y descargar."))),
+    card(card_body(class = "contacto-tarjeta contacto-acento",
+      div(class = "contacto-kicker", "Programación y contacto"),
+      h2("Responsable de desarrollo"),
+      div(span(class = "contacto-insignia", "Desarrollo informático")),
+      p(class = "contacto-nombre", "Iván Sanchis"),
+      p("Facultad de Bioquímica y Ciencias Biológicas (FBCB), Universidad Nacional del Litoral (UNL). Instituto Nacional de Enfermedades Respiratorias «Dr. Emilio Coni» (ANLIS)."),
+      div(class = "contacto-datos",
+        div(span("Email"), tags$a(href = "mailto:sanchisivan@fbcb.unl.edu.ar", "sanchisivan@fbcb.unl.edu.ar")),
+        div(span("Teléfono"), "+54 342 4892827"),
+        div(span("Dirección"), "Blas Parera 8260, Santa Fe"))))),
+  card(card_body(class = "contacto-tarjeta",
+    div(class = "contacto-kicker", "Aspectos técnicos"),
+    h2("Componentes principales de la plataforma"),
+    div(class = "contacto-grilla",
+      contacto_item("Datos públicos y descargables", "Series de la DEIS, el INDEC y UN IGME, disponibles en CSV y Excel."),
+      contacto_item("Provincias y desigualdad", "Mapa, ranking y evolución por jurisdicción; brecha entre provincias y cuartiles de NBI."),
+      contacto_item("Análisis de tendencias", "Puntos de quiebre y variación anual porcentual con distintos métodos, comparación e informe descargable."),
+      contacto_item("Código abierto", "Aplicación desarrollada en R Shiny. Código disponible en ",
+                    tags$a(href = "https://github.com/sanchisivan/observatorio-mortalidad-infantil", target = "_blank", rel = "noopener", "GitHub"))))),
+  h2(class = "seccion", "Instituciones participantes"),
+  div(class = "contacto-grilla contacto-orgs",
+    contacto_org("FBCB · Universidad Nacional del Litoral", "Área de Epidemiología y Salud Pública de la Facultad de Bioquímica y Ciencias Biológicas.",
+                 "https://www.fbcb.unl.edu.ar/investigacion/epidemiologia-y-salud-publica/", "Sitio del Área"),
+    contacto_org("INER «Dr. Emilio Coni»", "Instituto Nacional de Enfermedades Respiratorias, dependiente de ANLIS, con sede en Santa Fe.",
+                 "https://www.anlis.gob.ar/iner/", "Sitio INER"),
+    contacto_org("ANLIS y Ministerio de Salud", "Administración Nacional de Laboratorios e Institutos de Salud «Dr. Carlos Malbrán», Ministerio de Salud de la Nación.",
+                 "https://www.argentina.gob.ar/salud/anlis", "Sitio ANLIS")),
+  p(class = "fuente", style = "margin-top:1.2rem", "Antecedente: Bossio JC, Sanchis I, Herrero MB, Armando GA, Arias SJ. Mortalidad infantil y desigualdades sociales en Argentina, 1980-2017. Rev Panam Salud Publica. 2020;44:e127. · Versión ", VERSION)
 )
 
 ui <- page_navbar(
@@ -386,7 +428,8 @@ ui <- page_navbar(
   nav_panel("Tendencias", value = "tendencias", panel_tendencias),
   nav_spacer(),
   nav_panel("Datos", value = "datos", panel_datos),
-  nav_panel("Metodología", value = "metodologia", panel_metodologia)
+  nav_panel("Metodología", value = "metodologia", panel_metodologia),
+  nav_panel("Contacto", value = "contacto", panel_contacto)
 )
 
 # ---- servidor ------------------------------------------------------------------

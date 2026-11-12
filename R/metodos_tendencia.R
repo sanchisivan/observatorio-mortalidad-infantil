@@ -1,6 +1,6 @@
 # =============================================================================
 #  Métodos de análisis de tendencia y puntos de quiebre
-#  Observatorio de Mortalidad Infantil (prototipo)
+#  Observatorio de Mortalidad Infantil
 #
 #  Todas las funciones m_*() reciben años (x) y tasas (y) y devuelven un objeto
 #  con la misma estructura:

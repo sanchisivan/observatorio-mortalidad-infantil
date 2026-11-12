@@ -142,7 +142,7 @@ informe_html <- function(archivo, titulo, subtitulo, x, y, r, id_metodo, compara
     sprintf("<h3>Sobre este método</h3><p>%s</p><p><b>Cómo elige los quiebres.</b> %s</p><p><b>Limitaciones.</b> %s</p>", m$que, m$elige, m$limites),
     comp,
     "<h2>Los métodos disponibles y sus diferencias</h2>", desc,
-    sprintf("<p class='nota'>Generado el %s por el Observatorio de Mortalidad Infantil (prototipo). Fuente de los datos: DEIS, Ministerio de Salud de la Nación. VAP: variación anual porcentual.</p>",
+    sprintf("<p class='nota'>Generado el %s por el Observatorio de Mortalidad Infantil. Fuente de los datos: DEIS, Ministerio de Salud de la Nación. VAP: variación anual porcentual.</p>",
             format(Sys.Date(), "%d/%m/%Y")),
     "</body></html>")
   con <- file(archivo, open = "wb"); on.exit(close(con))

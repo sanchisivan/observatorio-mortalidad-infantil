@@ -1,7 +1,6 @@
 # =============================================================================
 #  Utilidades: formato de números, paleta y estilo común de los gráficos
-#  Estética tomada del sitio de la FBCB-UNL: verde institucional, gris pizarra,
-#  azul petróleo y lima; tipografía Lato.
+#  Paleta: verde, gris pizarra, azul petróleo y lima; tipografía Lato.
 # =============================================================================
 
 # ---- paleta -------------------------------------------------------------------
@@ -12,7 +11,7 @@ COL <- list(
   azul = "#1f6fd0", naranja = "#eb6834", violeta = "#6250d6", amarillo = "#eda100",
   magenta = "#d55181", gris = "#8a8f98"
 )
-# Colores de series: conjuntos verificados para daltonismo (ver README).
+# Colores de series: conjuntos verificados para daltonismo.
 COL_INDICADOR <- c(TMI = COL$verde, TMN = COL$azul, TMPN = COL$magenta)
 COL_CATEG <- c(COL$verde, COL$azul, COL$naranja, COL$violeta, COL$amarillo, COL$magenta)
 COL_CAUSA <- c(P = COL$verde, Q = COL$azul, J = COL$naranja, AB = COL$violeta, VY = COL$amarillo,

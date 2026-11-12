@@ -10,8 +10,7 @@ Salud Pública de la Facultad de Bioquímica y Ciencias Biológicas (Universidad
 Litoral), en coordinación con el Instituto Nacional de Enfermedades Respiratorias
 «Emilio Coni» (ANLIS).
 
-> **Prototipo en desarrollo (versión 0.4, noviembre de 2026).** Los contenidos y los
-> resultados están sujetos a revisión.
+Versión 0.5 (noviembre de 2026).
 
 ## Secciones
 
@@ -25,6 +24,7 @@ Litoral), en coordinación con el Instituto Nacional de Enfermedades Respiratori
 | Tendencias | Puntos de quiebre y variación anual porcentual con varios métodos, comparación e informe descargable |
 | Datos | Descarga de todas las bases (CSV y Excel) |
 | Metodología | Fuentes, definiciones, métodos y limitaciones |
+| Contacto | Propósito, responsable de desarrollo e instituciones |
 
 ## Cómo ejecutarlo
 
@@ -52,7 +52,7 @@ Para publicarla en Shiny Server, copiar la carpeta completa a
 | `R/graficos.R` | Gráficos del módulo de tendencias e informe descargable |
 | `R/textos.R` | Descripción de los métodos y de las causas, catálogo de bases y referencias |
 | `R/utilidades.R` | Paleta, formato de números, selectores y estilo de los gráficos |
-| `www/` | Estilos, tipografía y carpeta para logos institucionales |
+| `www/` | Estilos y tipografía |
 | `data/` | Bases que usa la aplicación (CSV) y polígonos de las provincias |
 | `fuentes/` | Archivos de origen de cada base |
 | `preparar_datos.R` | Construye `data/` a partir de `fuentes/` |
@@ -66,7 +66,7 @@ Todos los datos son públicos, agregados y anónimos.
   residencia de la madre.
 - **Necesidades básicas insatisfechas:** INDEC, censos nacionales.
 - **Comparación entre países:** UN IGME (UNICEF, OMS, Banco Mundial, ONU).
-- **Cartografía:** Natural Earth (provisoria).
+- **Cartografía:** Natural Earth.
 
 Para actualizar los datos, reemplazar los archivos de `fuentes/` y ejecutar
 `Rscript preparar_datos.R`.
@@ -88,20 +88,6 @@ para explorarlos y compararlos. El test de permutaciones de Joinpoint es una imp
 propia; para publicaciones se recomienda verificar con el programa del National Cancer
 Institute.
 
-## Estética
-
-Toma la paleta de la FBCB-UNL (verde `#009F2F`, gris pizarra `#333C4E`, azul petróleo
-`#0E4D64`, lima `#B5C800`) y la tipografía Lato, con identidad propia. Los colores de los
-gráficos están verificados para daltonismo y se definen en `R/utilidades.R`. Los logos
-institucionales se agregan copiándolos en `www/logos/` (ver `LEEME.txt` de esa carpeta).
-
-## Pendientes
-
-- Cartografía oficial del Instituto Geográfico Nacional.
-- Comparación internacional con todos los países de UN IGME.
-- Validación del test de permutaciones contra el programa Joinpoint.
-- Revisión de textos y logos institucionales.
-
 ## Trabajos relacionados
 
 - Bossio JC, Sanchis I, Herrero MB, Armando GA, Arias SJ. Mortalidad infantil y
@@ -114,4 +100,10 @@ institucionales se agregan copiándolos en `www/logos/` (ver `LEEME.txt` de esa 
 
 La tipografía Lato se distribuye con licencia SIL Open Font License 1.1
 (`www/fuentes/LICENCIA_Lato_OFL.txt`). Los datos provienen de fuentes públicas: al
-reutilizarlos, citar la fuente original. La licencia del código está por definirse.
+reutilizarlos, citar la fuente original.
+
+## Contacto
+
+Iván Sanchis — Facultad de Bioquímica y Ciencias Biológicas (UNL) e Instituto Nacional de
+Enfermedades Respiratorias «Dr. Emilio Coni» (ANLIS). Los datos de contacto están en la
+pestaña «Contacto» de la aplicación.
