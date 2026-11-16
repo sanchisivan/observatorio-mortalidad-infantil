@@ -18,7 +18,7 @@ Versión 0.5 (noviembre de 2026).
 | Inicio | Cifras clave y qué es la mortalidad infantil |
 | Argentina | Evolución 1980–2024, causas de defunción, defunciones observadas y esperadas desde 2020 |
 | Provincias | Mapa, ranking, evolución por jurisdicción y tabla |
-| Tendencias | Puntos de quiebre y variación anual porcentual con varios métodos, comparación e informe descargable |
+| Tendencias | Puntos de quiebre y variación anual porcentual con varios métodos, comparación, situación actual por jurisdicción e informe descargable |
 | Desigualdad | Brecha entre provincias, índice de Gini y cuartiles de NBI |
 | Países | Argentina y otros 26 países de América (UN IGME) |
 | Datos | Descarga de todas las bases (CSV y Excel) |
@@ -75,15 +75,15 @@ Para actualizar los datos, reemplazar los archivos de `fuentes/` y ejecutar
 | Método | Estado | Función |
 |---|---|---|
 | Bai–Perron + variación anual porcentual por período | Por defecto | `m_baiperron()` |
+| Segmentación por rachas de signo | Nuevo (Bossio, 2026) | `m_rachas()` |
 | Joinpoint + test de permutaciones | Antecedente (Bossio et al., 2020) | `m_joinpoint(seleccion = "permutaciones")` |
 | Joinpoint + BIC | Alternativa | `m_joinpoint(seleccion = "bic_nci" / "bic_simple")` |
-| Segmentación retrospectiva | En desarrollo | `m_retrospectiva()` |
-| Segmentación descriptiva por signos | En desarrollo | `m_signos()` |
 | Serie temporal interrumpida | Alternativa | `m_its()` |
 | Períodos a elección / un solo período | Herramientas | `m_manual()`, `m_loglineal()` |
 
-Los métodos «en desarrollo» son propuestas del equipo todavía no validadas: se incluyen
-para explorarlos y compararlos. El test de permutaciones de Joinpoint es una implementación
+La segmentación por rachas de signo es el método nuevo desarrollado por el equipo: recorre
+la serie desde el último año hacia atrás y forma los tramos con el signo de cada cambio
+anual. El test de permutaciones de Joinpoint es una implementación
 propia; para publicaciones se recomienda verificar con el programa del National Cancer
 Institute.
 

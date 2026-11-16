@@ -10,6 +10,13 @@ METODOS <- list(
     fortalezas = "Encuentra la mejor partición posible para cada número de quiebres; admite saltos de nivel; es reproducible con software libre (paquete strucchange de R).",
     limites = "Sin ponderar por el número de defunciones. El BIC puede aceptar un quiebre apoyado en pocos años recientes. Los IC de cada período no incorporan la incertidumbre sobre la ubicación del quiebre.",
     ref = "Bai J, Perron P. J Appl Econom. 2003;18:1–22. Zeileis A, et al. J Stat Softw. 2002;7(2)."),
+  rachas = list(
+    nombre = "Segmentación por rachas de signo", corto = "Rachas de signo (Bossio, 2026)", estado = "Nuevo",
+    que = "Repite una misma pregunta desde el último año hacia atrás: ¿qué está pasando ahora?, ¿es lo mismo que el año anterior?, ¿y que el anterior? Compara cada valor con el del año previo y agrupa los cambios consecutivos del mismo signo en rachas: dos o más bajas seguidas forman un período de descenso; dos o más subas, uno de aumento; un cambio aislado, un tramo breve de 2 años. Si los cambios más recientes alternan subas y bajas, el período actual es «estable». Cada serie se segmenta con sus propios cortes y los tramos no se fusionan: esa decisión queda para después, según la pregunta que se quiera responder.",
+    elige = "No hay un modelo que fije cuántos tramos hay: los cortes surgen del signo de los cambios año a año. El ritmo de los tramos de 3 años o más es la VAP de una regresión log-lineal (prueba t); el de los tramos de 2 años, el cambio porcentual entre los dos años, con la prueba z de diferencia de proporciones calculada con las defunciones y los nacidos vivos. Siete categorías: descenso y aumento (p < 0,05), descenso n.s. y aumento n.s. (una misma dirección sostenida, sin significación estadística), descenso breve y aumento breve (2 años) y estable (la tasa alterna).",
+    fortalezas = "Orientado al presente: fija primero el comportamiento actual, sin diluirlo en la tendencia histórica. Transparente y reproducible: no depende de parámetros ni de un criterio global como el BIC. Deja a la vista todas las reversiones, incluso las de un año, y distingue «estable» (la tasa sube y baja) de «sin significación» (se mueve en una dirección, sin evidencia suficiente).",
+    limites = "La dirección de cada tramo depende del signo del cambio y no de su tamaño: en series con pocas defunciones (jurisdicciones chicas, componente posneonatal) el azar genera muchos tramos breves. Produce muchos tramos (19 en la TMI nacional 1980–2024). Los valores p acompañan la descripción: se calculan sobre tramos definidos con los mismos datos y sin corrección por comparaciones múltiples, por lo que son orientativos.",
+    ref = "Bossio JC. Análisis de tendencia de series temporales: la pregunta recursiva y la segmentación por rachas de signo. Documento metodológico, noviembre de 2026."),
   jp_perm = list(
     nombre = "Joinpoint + test de permutaciones", corto = "Joinpoint + permutaciones (Bossio et al. 2020)", estado = "Antecedente",
     que = "Ajusta una línea quebrada continua al logaritmo de la tasa: los tramos están unidos en los puntos de quiebre. Es el procedimiento del artículo de 2020 (programa Joinpoint del NCI para ubicar los quiebres y, en un segundo paso, regresión log-lineal por período para la VAP).",
@@ -24,20 +31,6 @@ METODOS <- list(
     fortalezas = "Rápido y sin simulación; más sensible a cambios recientes que el test de permutaciones.",
     limites = "Acepta quiebres con menos evidencia; no controla el error global. Con ponderación por defunciones el quiebre reciente puede desaparecer.",
     ref = "Kim HJ, Yu B, Feuer EJ. Stat Sin. 2009;19:597–609. Joinpoint Regression Program, NCI."),
-  retro = list(
-    nombre = "Segmentación retrospectiva", corto = "Segmentación retrospectiva (JC)", estado = "En desarrollo",
-    que = "Recorre la serie desde el último año hacia atrás. Para el año final busca el tramo que termina allí agregando años de a uno: si la tendencia del tramo es significativa lo acepta; si no lo es, mira si la ventana anterior (3, 4 o 5 años) sí lo es, y en ese caso cierra un tramo «estable». Repite desde el inicio de cada tramo y al final fusiona tramos contiguos que no difieren.",
-    elige = "Pruebas t sobre la pendiente log-lineal (α = 0,05) en ventanas crecientes; fusión de tramos por prueba de diferencia de pendientes.",
-    fortalezas = "Prioriza lo que está pasando ahora: la tendencia reciente no queda diluida en la tendencia histórica. Cada serie se segmenta con sus propios cortes.",
-    limites = "Método en desarrollo, sin validación publicada. Hace muchas pruebas sin corrección por comparaciones múltiples, por lo que tiende a producir muchos tramos (11 en la TMI nacional). El criterio para fijar el inicio del tramo actual todavía está en estudio.",
-    ref = "Bossio JC. Documento de trabajo, noviembre de 2026."),
-  signos = list(
-    nombre = "Segmentación descriptiva por signos", corto = "Segmentación por signos (JC)", estado = "En desarrollo",
-    que = "También de atrás hacia adelante, pero sin estadística: mira solo si cada valor sube, baja o iguala al anterior. Dos subas seguidas definen «subiendo», dos bajas «bajando» y cualquier otra combinación «estable». Un tramo que sube o baja tolera una reversión aislada y se corta con dos seguidas; un tramo estable se corta con dos movimientos del mismo signo.",
-    elige = "Regla determinística sobre los signos de las diferencias año a año.",
-    fortalezas = "Transparente y fácil de comunicar; responde directamente «¿qué viene pasando?».",
-    limites = "Método en desarrollo. No distingue cambios grandes de cambios mínimos: es sensible al azar en series con pocas defunciones y al redondeo de la tasa (con 2 decimales o sin redondear cambian los tramos de 10 de las 75 series).",
-    ref = "Bossio JC. Documento de trabajo, noviembre de 2026."),
   its = list(
     nombre = "Serie temporal interrumpida", corto = "Serie interrumpida (corte fijo)", estado = "Alternativa",
     que = "Evalúa si en un año fijado de antemano (por defecto 2020, inicio de la pandemia) cambió el nivel o la pendiente de la tasa respecto de la tendencia previa. Modela las defunciones con regresión cuasi-Poisson y los nacidos vivos como denominador.",

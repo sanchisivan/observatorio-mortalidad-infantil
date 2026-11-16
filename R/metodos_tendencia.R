@@ -236,133 +236,74 @@ m_joinpoint <- function(x, y, max_jp = 3, min_seg = 4,
   .resultado(nombre, tr, taus, lin, notas, list(detalle = detalle, vapm = aapc))
 }
 
-# ---- 5. Segmentación retrospectiva (J. C. Bossio, en desarrollo) ---------------
-# Desde el último año hacia atrás, con ventanas crecientes y pruebas t sobre la
-# pendiente log-lineal; fusión de tramos contiguos que no difieren.
-m_retrospectiva <- function(x, y, alpha = 0.05, ventanas = c(3, 4, 5), alpha_fusion = 0.05) {
-  ok <- !is.na(y); x <- x[ok]; y <- y[ok]
-  o <- order(x); x <- x[o]; y <- y[o]
-  miny <- min(x)
-  pt <- function(a, b) vap_tramo(x, y, a, b, alpha)
-  como <- function(r, tend = NULL) { if (!is.null(tend)) r$tendencia <- tend; r }
+# ---- 5. Segmentación por rachas de signo (J. C. Bossio, 2026) -------------------
+# La «pregunta recursiva»: ¿qué está pasando ahora?, ¿es lo mismo que el año
+# anterior?, ¿y que el anterior? Se toma el signo de cada cambio anual y se
+# recorre la serie desde el último año hacia atrás:
+#   - los signos iguales consecutivos forman rachas: 2 o más bajas = descenso,
+#     2 o más subas = aumento, un cambio aislado = tramo breve de 2 años;
+#   - si los cambios más recientes alternan (2 o más signos aislados seguidos),
+#     esos años forman un único tramo «estable».
+# Los tramos no se fusionan. Ritmo: VAP log-lineal (tramos de 3 años o más) o
+# cambio porcentual con prueba z de dos proporciones (tramos de 2 años).
+CLASES_RACHAS <- c(DESCENSO = "DESCENSO", DESCENSO_NS = "Descenso n.s.", DESCENSO_BREVE = "Descenso breve",
+                   ESTABLE = "Estable", AUMENTO_NS = "Aumento n.s.", AUMENTO_BREVE = "Aumento breve",
+                   AUMENTO = "AUMENTO")
 
-  buscar <- function(L) {
-    if (L - 2 >= miny) for (s in (L - 2):miny) {
-      r <- pt(s, L)
-      if (is.na(r$p)) next
-      if (r$p < alpha) return(r)
-      for (b in s - (ventanas - 1)) {
-        if (b < miny) next
-        rb <- pt(b, s)
-        if (!is.na(rb$p) && rb$p < alpha) return(como(r, "ESTABLE"))
-      }
-    }
-    r <- pt(miny, L)
-    if (!is.na(r$p)) r else NULL
-  }
-
-  segs <- list(); L <- max(x)
-  while (L >= miny + 2) {
-    s <- buscar(L); if (is.null(s)) break
-    segs[[length(segs) + 1]] <- s; L <- s$desde
-    if (length(segs) >= 50) break
-  }
-  if (length(segs) > 0 && segs[[length(segs)]]$desde > miny)
-    segs[[length(segs)]] <- pt(miny, segs[[length(segs)]]$hasta)
-
-  dif_pend <- function(s1, s2) {
-    ee <- sqrt(s1$ee^2 + s2$ee^2)
-    gl <- (s1$ee^2 + s2$ee^2)^2 / (s1$ee^4 / (s1$n - 2) + s2$ee^4 / (s2$n - 2))
-    2 * stats::pt(-abs((s1$beta - s2$beta) / ee), gl)
-  }
-  fusionar <- function(s1, s2) {
-    if (s1$tendencia == "ESTABLE" && s2$tendencia == "ESTABLE") return(TRUE)
-    if (s1$tendencia == s2$tendencia && s1$tendencia %in% c("DESCENSO", "AUMENTO")) {
-      p <- dif_pend(pt(s1$desde, s1$hasta), pt(s2$desde, s2$hasta))
-      return(!is.na(p) && p > alpha_fusion)
-    }
-    FALSE
-  }
-  repeat {
-    cambio <- FALSE; out <- list(); i <- 1
-    while (i <= length(segs)) {
-      if (i < length(segs) && fusionar(segs[[i]], segs[[i + 1]])) {
-        out[[length(out) + 1]] <- pt(segs[[i + 1]]$desde, segs[[i]]$hasta); i <- i + 2; cambio <- TRUE
-      } else { out[[length(out) + 1]] <- segs[[i]]; i <- i + 1 }
-    }
-    segs <- out
-    if (!cambio) break
-  }
-  tr <- do.call(rbind, rev(segs))
-  lin <- do.call(rbind, lapply(seq_len(nrow(tr)), function(k) {
-    aa <- seq(tr$desde[k], tr$hasta[k])
-    data.frame(tramo = k, anio = aa, ajustado = exp(tr$a0[k] + tr$beta[k] * aa))
-  }))
-  .resultado("Segmentación retrospectiva (en desarrollo)", tr, tr$desde[-1], lin,
-             c("Método en desarrollo (J. C. Bossio). Los tramos se construyen desde el último año hacia atrás.",
-               "Usa muchas pruebas t sin corrección por comparaciones múltiples: los valores p son orientativos."))
-}
-
-# ---- 6. Segmentación descriptiva por signos (J. C. Bossio, en desarrollo) ------
-# Regla de tres signos (sube, baja, igual) aplicada de atrás hacia adelante.
-m_signos <- function(x, y, alpha = 0.05, decimales = 2) {
-  ok <- !is.na(y); x <- x[ok]; y <- y[ok]
-  o <- order(x); x <- x[o]; y <- y[o]
+m_rachas <- function(x, y, def = NULL, nv = NULL, alpha = 0.05) {
+  ok <- !is.na(y); o <- order(x[ok])
+  x <- x[ok][o]; y <- y[ok][o]
+  conteos <- !is.null(def) && !is.null(nv)
+  if (conteos) { def <- def[ok][o]; nv <- nv[ok][o] }
   n <- length(y)
-  yr <- round(y, decimales)               # los empates dependen del redondeo de la tasa
-  s <- sign(yr[-1] - yr[-n])
-  segs <- list(); fin <- n
-  while (fin >= 3) {
-    d1 <- s[fin - 1]; d2 <- s[fin - 2]
-    if (d1 == 1 && d2 == 1) { dir <- "subiendo"; ds <- 1 }
-    else if (d1 == -1 && d2 == -1) { dir <- "bajando"; ds <- -1 }
-    else { dir <- "estable"; ds <- 0 }
-    corte <- NA
-    if (dir == "estable") {
-      prev <- d1; j <- fin - 2
-      while (j >= 1) { g <- s[j]; if (g != 0 && g == prev) { corte <- j; break }; prev <- g; j <- j - 1 }
+  if (n < 3) return(.resultado("Rachas de signo", vap_tramo(x, y, min(x), max(x), alpha)[0, ], numeric(0), NULL,
+                               "Se necesitan al menos 3 años."))
+  s <- sign(y[-1] - y[-n])
+  r <- rle(s)
+  fin <- cumsum(r$lengths); ini <- fin - r$lengths + 1
+  k <- rev(seq_along(fin))                          # rachas, de la más reciente a la más antigua
+  ini <- ini[k]; fin <- fin[k]; sg <- r$values[k]; largo <- r$lengths[k]
+  m <- match(TRUE, largo >= 2, nomatch = length(largo) + 1) - 1   # signos aislados al final de la serie
+  segs <- list()
+  if (m >= 2) {
+    segs[[1]] <- data.frame(i = ini[m], j = n, dir = "estable")
+    resto <- if (m < length(largo)) (m + 1):length(largo) else integer(0)
+  } else resto <- seq_along(largo)
+  for (q in resto) segs[[length(segs) + 1]] <-
+    data.frame(i = ini[q], j = fin[q] + 1, dir = if (sg[q] == -1) "descenso" else "aumento")
+  segs <- do.call(rbind, rev(segs))                 # del tramo más antiguo al más reciente
+
+  tr <- do.call(rbind, lapply(seq_len(nrow(segs)), function(q) {
+    i <- segs$i[q]; j <- segs$j[q]; dir <- segs$dir[q]
+    if (j - i >= 2) {
+      f <- vap_tramo(x, y, x[i], x[j], alpha)
+      f$tendencia <- if (dir == "estable") "ESTABLE"
+                     else paste0(toupper(dir), if (!is.na(f$p) && f$p < alpha) "" else "_NS")
     } else {
-      consec <- 0; j <- fin - 3
-      while (j >= 1) {
-        g <- s[j]
-        if (g == ds) consec <- 0 else { consec <- consec + 1; if (consec >= 2) { corte <- j; break } }
-        j <- j - 1
+      p <- NA_real_; cambio <- (y[j] / y[i] - 1) * 100
+      if (conteos) {
+        p1 <- def[i] / nv[i]; p2 <- def[j] / nv[j]; pc <- (def[i] + def[j]) / (nv[i] + nv[j])
+        cambio <- (p2 / p1 - 1) * 100
+        p <- 2 * stats::pnorm(-abs((p1 - p2) / sqrt(pc * (1 - pc) * (1 / nv[i] + 1 / nv[j]))))
       }
+      f <- data.frame(desde = x[i], hasta = x[j], n = 2L, VAP = cambio, LI = NA_real_, LS = NA_real_, p = p,
+                      tendencia = paste0(toupper(dir), "_BREVE"), beta = NA_real_, ee = NA_real_, a0 = NA_real_)
     }
-    ini <- if (is.na(corte)) 1 else corte + 2
-    ini <- min(ini, fin - 2)
-    segs[[length(segs) + 1]] <- data.frame(desde = x[ini], hasta = x[fin], etiqueta = dir)
-    fin <- ini
-  }
-  sg <- do.call(rbind, rev(segs))
-  tr <- do.call(rbind, lapply(seq_len(nrow(sg)), function(k) vap_tramo(x, y, sg$desde[k], sg$hasta[k], alpha)))
-  tr$etiqueta <- sg$etiqueta
-  tr$tendencia <- c(subiendo = "AUMENTO", bajando = "DESCENSO", estable = "ESTABLE")[sg$etiqueta]
-  lin <- do.call(rbind, lapply(seq_len(nrow(tr)), function(k) {
-    aa <- seq(tr$desde[k], tr$hasta[k])
-    data.frame(tramo = k, anio = aa, ajustado = exp(tr$a0[k] + tr$beta[k] * aa))
+    f
   }))
-  .resultado("Segmentación descriptiva por signos (en desarrollo)", tr, tr$desde[-1], lin,
-             c("Método en desarrollo (J. C. Bossio). La clasificación es descriptiva: depende solo de si cada valor sube o baja respecto del anterior.",
-               sprintf("Los signos se calculan con la tasa redondeada a %d decimales; cambiar el redondeo puede cambiar los tramos.", decimales),
-               "La VAP y el valor p de cada tramo se muestran como referencia; no intervienen en la segmentación."))
+  tr$etiqueta <- unname(CLASES_RACHAS[tr$tendencia])
+  lin <- do.call(rbind, lapply(seq_len(nrow(tr)), function(q) {
+    aa <- x[x >= tr$desde[q] & x <= tr$hasta[q]]
+    data.frame(tramo = q, anio = aa,
+               ajustado = if (is.na(tr$beta[q])) y[match(aa, x)] else exp(tr$a0[q] + tr$beta[q] * aa))
+  }))
+  .resultado("Rachas de signo", tr, tr$desde[-1], lin,
+             c("Los tramos surgen del signo de cada cambio anual, leídos desde el último año hacia atrás, y no se fusionan.",
+               "Tramos de 3 años o más: VAP de una regresión log-lineal y prueba t. Tramos breves (2 años): cambio porcentual entre los dos años y prueba z de diferencia de proporciones (defunciones sobre nacidos vivos), sin intervalo de confianza.",
+               "«Estable»: en los últimos años la tasa alterna subas y bajas. «n.s.»: la tasa se mueve en una sola dirección, pero sin significación estadística (p ≥ 0,05)."))
 }
 
-# Comportamiento actual descriptivo (regla de los últimos 3 valores, confirmada con un 4.º año).
-comportamiento_actual <- function(x, y) {
-  ok <- !is.na(y); x <- x[ok]; y <- y[ok]; n <- length(y)
-  if (n < 3) return(list(direccion = NA_character_, desde = NA, hasta = NA))
-  sube <- y[n - 2] < y[n - 1] && y[n - 1] < y[n]
-  baja <- y[n - 2] > y[n - 1] && y[n - 1] > y[n]
-  if (sube || baja) {
-    i <- n
-    while (i > 1 && ((sube && y[i - 1] < y[i]) || (baja && y[i - 1] > y[i]))) i <- i - 1
-    if (n - i + 1 >= 4) return(list(direccion = if (sube) "subiendo" else "bajando", desde = x[i], hasta = x[n]))
-  }
-  list(direccion = "estable", desde = x[n - 2], hasta = x[n])
-}
-
-# ---- 7. Serie temporal interrumpida (corte fijado a priori) --------------------
+# ---- 6. Serie temporal interrumpida (corte fijado a priori) --------------------
 # Regresión cuasi-Poisson de las defunciones con offset log(nacidos vivos):
 # tendencia previa, cambio de nivel y cambio de pendiente en el año de corte.
 m_its <- function(x, def, nv, corte = 2020, alpha = 0.05) {
@@ -401,7 +342,8 @@ m_its <- function(x, def, nv, corte = 2020, alpha = 0.05) {
 resumen_metodo <- function(r) {
   t <- r$tramos; u <- t[nrow(t), ]
   data.frame(metodo = r$metodo, n_quiebres = length(r$quiebres),
-             quiebres = if (length(r$quiebres)) paste(r$quiebres, collapse = ", ") else "ninguno",
+             quiebres = if (length(r$quiebres) > 8) sprintf("%d cortes", length(r$quiebres))
+                        else if (length(r$quiebres)) paste(r$quiebres, collapse = ", ") else "ninguno",
              ultimo_desde = u$desde, ultimo_hasta = u$hasta, VAP = u$VAP, LI = u$LI, LS = u$LS,
              p = u$p, tendencia = u$etiqueta, stringsAsFactors = FALSE)
 }
@@ -410,12 +352,11 @@ comparar_metodos <- function(x, y, def = NULL, nv = NULL, h = 5, min_seg = 4, ma
                              nperm = 999, corte_its = 2020, alpha = 0.05, max_bonferroni = 5) {
   l <- list(
     m_baiperron(x, y, h = h, alpha = alpha),
+    m_rachas(x, y, def, nv, alpha = alpha),
     m_joinpoint(x, y, max_jp, min_seg, "permutaciones", nperm = nperm, alpha = alpha, vap = "tramo",
                 max_bonferroni = max_bonferroni),
     m_joinpoint(x, y, max_jp, min_seg, "bic_nci", alpha = alpha),
-    m_joinpoint(x, y, max_jp, min_seg, "bic_simple", alpha = alpha),
-    m_retrospectiva(x, y, alpha = alpha),
-    m_signos(x, y, alpha = alpha)
+    m_joinpoint(x, y, max_jp, min_seg, "bic_simple", alpha = alpha)
   )
   if (!is.null(def) && min(x) <= corte_its - 4 && max(x) >= corte_its + 2) {
     desde <- max(min(x), 2005)

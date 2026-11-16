@@ -17,7 +17,11 @@ COL_INDICADOR <- c(TMI = COL$azul, TMN = COL$naranja, TMPN = COL$aqua)
 COL_CATEG <- c(COL$azul, COL$naranja, COL$aqua, COL$amarillo, COL$magenta, COL$verde_serie, COL$violeta, COL$rojo)
 COL_CAUSA <- c(P = COL$azul, Q = COL$naranja, J = COL$aqua, AB = COL$amarillo, VY = COL$magenta,
                R = COL$verde_serie, OT = COL$violeta)
-COL_TENDENCIA <- c(DESCENSO = COL$azul, ESTABLE = COL$tenue, AUMENTO = COL$rojo, `SIN DATOS` = COL$eje)
+COL_TENDENCIA <- c(DESCENSO = COL$azul, ESTABLE = COL$tenue, AUMENTO = COL$rojo, `SIN DATOS` = COL$eje,
+                   DESCENSO_NS = "#86b6ef", DESCENSO_BREVE = "#86b6ef", AUMENTO_NS = "#ef9795", AUMENTO_BREVE = "#ef9795")
+# Escala divergente del mapa de situación actual (rachas de signo), de descenso a aumento.
+COL_SITUACION <- c(DESCENSO = "#174e94", DESCENSO_BREVE = "#3987e5", DESCENSO_NS = "#86b6ef", ESTABLE = "#e2e4e8",
+                   AUMENTO_NS = "#ef9795", AUMENTO_BREVE = "#e04a48", AUMENTO = "#8f1d1d")
 ESCALA_MAPA <- list(c(0, "#cde2fb"), c(0.25, "#86b6ef"), c(0.5, "#3987e5"), c(0.75, "#1c5cab"), c(1, "#0d366b"))
 RAMPA_ORDINAL <- c(Q1 = "#86b6ef", Q2 = "#3987e5", Q3 = "#1c5cab", Q4 = "#0d366b")
 
@@ -36,7 +40,8 @@ fnum <- function(x, d = 1) {
 fent <- function(x) fnum(x, 0)
 fsig <- function(x, d = 1) ifelse(is.na(x), "–", paste0(ifelse(x > 0, "+", ifelse(x < 0, "−", "")), fnum(abs(x), d)))
 fp <- function(p) ifelse(is.na(p), "–", ifelse(p < 0.001, "<0,001", formatC(p, format = "f", digits = 3, decimal.mark = ",")))
-fvap <- function(v, li, ls) ifelse(is.na(v), "–", sprintf("%s %% (%s a %s)", fsig(v), fsig(li), fsig(ls)))
+fvap <- function(v, li, ls) ifelse(is.na(v), "–", ifelse(is.na(li), sprintf("%s %%", fsig(v)),
+                                                        sprintf("%s %% (%s a %s)", fsig(v), fsig(li), fsig(ls))))
 
 # ---- estilo común de plotly ----------------------------------------------------
 FUENTE <- "Lato, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"
@@ -78,10 +83,11 @@ cifra <- function(valor, etiqueta, detalle = NULL, clase = "") {
 }
 
 chip_tendencia <- function(t) {
-  cl <- c(DESCENSO = "chip-desc", bajando = "chip-desc", ESTABLE = "chip-est", estable = "chip-est",
-          AUMENTO = "chip-aum", subiendo = "chip-aum")[[t]]
-  ic <- c(DESCENSO = "↓", bajando = "↓", ESTABLE = "→", estable = "→", AUMENTO = "↑", subiendo = "↑")[[t]]
-  sprintf('<span class="chip %s">%s %s</span>', cl, ic, tolower(t))
+  e <- tolower(t)
+  cl <- if (startsWith(e, "descenso")) "chip-desc" else if (startsWith(e, "aumento")) "chip-aum" else "chip-est"
+  ic <- c(`chip-desc` = "↓", `chip-est` = "→", `chip-aum` = "↑")[[cl]]
+  if (grepl("n\\.s\\.|breve", e)) cl <- paste(cl, "chip-suave")   # sin significación o de 2 años
+  sprintf('<span class="chip %s">%s %s</span>', cl, ic, e)
 }
 
 boton_descarga <- function(id, texto = "Descargar datos (CSV)") {

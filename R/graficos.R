@@ -2,7 +2,10 @@
 #  Gráficos del módulo de tendencias e informe descargable
 # =============================================================================
 
-.etq_tend <- c(DESCENSO = "Descenso", ESTABLE = "Estable", AUMENTO = "Aumento", `SIN DATOS` = "Sin datos")
+.etq_tend <- c(DESCENSO = "Descenso", ESTABLE = "Estable", AUMENTO = "Aumento", `SIN DATOS` = "Sin datos",
+               DESCENSO_NS = "Descenso n.s.", DESCENSO_BREVE = "Descenso breve",
+               AUMENTO_NS = "Aumento n.s.", AUMENTO_BREVE = "Aumento breve")
+.breve <- function(cl) endsWith(cl, "_BREVE")
 
 # Serie observada + tramos ajustados coloreados por tendencia.
 graf_tendencia <- function(x, y, r, ytitulo = "Tasa por 1.000 nacidos vivos") {
@@ -14,15 +17,16 @@ graf_tendencia <- function(x, y, r, ytitulo = "Tasa por 1.000 nacidos vivos") {
     if (is.null(l) || nrow(l) == 0) next
     cl <- tr$tendencia[k]
     p <- plotly::add_trace(p, x = l$anio, y = l$ajustado, type = "scatter", mode = "lines",
-                           line = linea(COL_TENDENCIA[[cl]], 3), name = .etq_tend[[cl]],
-                           legendgroup = cl, showlegend = !(cl %in% vistos), hoverinfo = "skip")
+                           line = c(linea(COL_TENDENCIA[[cl]], 3), if (.breve(cl)) list(dash = "dot")),
+                           name = .etq_tend[[cl]], legendgroup = cl, showlegend = !(cl %in% vistos), hoverinfo = "skip")
     vistos <- c(vistos, cl)
   }
   p <- plotly::add_trace(p, x = x, y = y, type = "scatter", mode = "markers", name = "Valor observado",
                          marker = list(color = COL$tinta, size = 6, line = list(color = COL$superficie, width = 1)),
                          hovertemplate = "%{y:.2f}<extra>Observado</extra>")
-  formas <- lapply(r$quiebres, function(q) list(type = "line", x0 = q, x1 = q, yref = "paper", y0 = 0, y1 = 1,
-                                                line = list(color = COL$eje, width = 1)))
+  formas <- if (length(r$quiebres) > 10) list() else
+    lapply(r$quiebres, function(q) list(type = "line", x0 = q, x1 = q, yref = "paper", y0 = 0, y1 = 1,
+                                        line = list(color = COL$eje, width = 1)))
   notas <- list()
   if (nrow(tr) <= 6) {
     notas <- lapply(seq_len(nrow(tr)), function(k) list(
@@ -53,7 +57,8 @@ graf_comparacion <- function(lista) {
       txt <- sprintf("<b>%s</b><br>%d–%d: %s<br>VAP %s", nombres[i], tr$desde[k], tr$hasta[k],
                      tolower(tr$etiqueta[k]), fvap(tr$VAP[k], tr$LI[k], tr$LS[k]))
       p <- plotly::add_trace(p, x = c(tr$desde[k] + 0.12, tr$hasta[k] - 0.12), y = rep(nombres[i], 2),
-                             type = "scatter", mode = "lines", line = list(color = COL_TENDENCIA[[cl]], width = 14),
+                             type = "scatter", mode = "lines",
+                             line = list(color = COL_TENDENCIA[[cl]], width = if (.breve(cl)) 6 else 14),
                              name = .etq_tend[[cl]], legendgroup = cl, showlegend = !(cl %in% vistos),
                              text = txt, hovertemplate = "%{text}<extra></extra>")
       vistos <- c(vistos, cl)
@@ -78,13 +83,14 @@ svg_tendencia <- function(x, y, r, ancho = 760, alto = 360) {
                                   ml, ancho - mr, sy(t), sy(t), ml - 6, sy(t) + 4, format(t, decimal.mark = ",")))
   ax <- pretty(x, 8); ax <- ax[ax >= min(x) & ax <= max(x)]
   for (a in ax) s <- c(s, sprintf('<text x="%.1f" y="%d" font-size="11" fill="#898781" text-anchor="middle">%d</text>', sx(a), alto - 12, a))
-  for (q in r$quiebres) s <- c(s, sprintf('<line x1="%.1f" x2="%.1f" y1="%d" y2="%d" stroke="#c3c2b7"/>', sx(q), sx(q), mt, alto - mb))
+  if (length(r$quiebres) <= 10) for (q in r$quiebres) s <- c(s, sprintf('<line x1="%.1f" x2="%.1f" y1="%d" y2="%d" stroke="#c3c2b7"/>', sx(q), sx(q), mt, alto - mb))
   tr <- r$tramos
   for (k in seq_len(nrow(tr))) {
     l <- r$lineas[r$lineas$tramo == k, ]
     if (is.null(l) || nrow(l) == 0) next
-    s <- c(s, sprintf('<polyline fill="none" stroke="%s" stroke-width="3" stroke-linecap="round" points="%s"/>',
-                      COL_TENDENCIA[[tr$tendencia[k]]], paste(sprintf("%.1f,%.1f", sx(l$anio), sy(l$ajustado)), collapse = " ")))
+    s <- c(s, sprintf('<polyline fill="none" stroke="%s" stroke-width="3" stroke-linecap="round"%s points="%s"/>',
+                      COL_TENDENCIA[[tr$tendencia[k]]], if (.breve(tr$tendencia[k])) ' stroke-dasharray="1 6"' else "",
+                      paste(sprintf("%.1f,%.1f", sx(l$anio), sy(l$ajustado)), collapse = " ")))
     if (nrow(tr) <= 6 && !is.na(tr$VAP[k]))
       s <- c(s, sprintf('<text x="%.1f" y="%d" font-size="11" fill="#52514e" text-anchor="middle">%s %%%s</text>',
                         sx((tr$desde[k] + tr$hasta[k]) / 2), mt - 10, fsig(tr$VAP[k]), if (!is.na(tr$p[k]) && tr$p[k] < 0.05) "*" else ""))
@@ -136,7 +142,9 @@ informe_html <- function(archivo, titulo, subtitulo, x, y, r, id_metodo, compara
     sprintf("<h1>%s</h1><p class='sub'>%s</p>", titulo, subtitulo),
     sprintf("<h2>Resultado: %s</h2>", r$metodo),
     svg_tendencia(x, y, r),
-    "<p class='nota'>Puntos: valores observados. Líneas: tendencia ajustada de cada tramo (azul, descenso; gris, estable; rojo, aumento). El asterisco indica p &lt; 0,05.</p>",
+    sprintf("<p class='nota'>Puntos: valores observados. Líneas: tendencia ajustada de cada tramo (azul, descenso; gris, estable; rojo, aumento). %s</p>",
+            if (id_metodo == "rachas") "El tono claro indica tramos sin significación estadística (n.s.) o breves; la línea punteada, tramos breves de 2 años."
+            else "El asterisco indica p &lt; 0,05."),
     tabla_tramos_html(r$tramos, chips = FALSE),
     if (length(r$notas)) paste0("<ul class='nota'>", paste0("<li>", r$notas, "</li>", collapse = ""), "</ul>") else "",
     sprintf("<h3>Sobre este método</h3><p>%s</p><p><b>Cómo elige los quiebres.</b> %s</p><p><b>Limitaciones.</b> %s</p>", m$que, m$elige, m$limites),

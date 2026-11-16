@@ -9,7 +9,7 @@ library(shiny)
 library(bslib)
 library(plotly)
 
-VERSION <- "0.5 (noviembre de 2026)"
+VERSION <- "0.6 (noviembre de 2026)"
 
 # ---- datos ---------------------------------------------------------------------
 cod2 <- function(v) sprintf("%02d", as.integer(v))
@@ -92,7 +92,7 @@ acceso <- function(id, titulo, texto, color) {
 }
 ficha_metodo <- function(k) {
   m <- METODOS[[k]]
-  cl <- switch(m$estado, "Por defecto" = "defecto", "En desarrollo" = "desarrollo", "otro")
+  cl <- switch(m$estado, "Por defecto" = "defecto", "Nuevo" = "nuevo", "otro")
   div(class = "metodo-ficha",
       h4(m$nombre, span(class = paste("estado-metodo", cl), m$estado)),
       p(m$que), p(tags$b("Cómo elige los quiebres. "), m$elige),
@@ -282,8 +282,6 @@ panel_tendencias <- div(class = "contenedor",
         checkboxInput("t_bonf", "Corrección de Bonferroni para un máximo de 5 quiebres (valor por defecto del programa Joinpoint)", TRUE)),
       conditionalPanel("input.t_met == 'jp_bic'",
         radioButtons("t_bic", "Criterio", c("BIC del programa Joinpoint" = "bic_nci", "BIC sin contar la ubicación (más permisivo)" = "bic_simple"))),
-      conditionalPanel("input.t_met == 'signos'",
-        numericInput("t_dec", "Decimales de la tasa", 2, 0, 4, 1)),
       conditionalPanel("input.t_met == 'its'",
         sel_anio("t_corte", "Año de corte", 2010, ULT - 2, 2020),
         helpText("Usa los datos desde 2005.")),
@@ -304,8 +302,17 @@ panel_tendencias <- div(class = "contenedor",
         plotlyOutput("t_comp", height = "360px"),
         div(class = "tabla-tramos", uiOutput("t_comp_tabla")),
         div(style = "margin-top:1rem", boton_descarga("t_comp_desc", "Descargar comparación (CSV)"))),
+      nav_panel("Situación actual",
+        p(class = "subseccion-bajada", "Qué está pasando ahora en cada jurisdicción: el tramo más reciente según las rachas de signo, para el indicador y el período elegidos. Clic en una provincia para ver todos sus tramos."),
+        layout_columns(col_widths = c(5, 7),
+          div(plotlyOutput("t_mapa", height = "540px"),
+              div(class = "leyenda-situacion", lapply(names(COL_SITUACION), function(k)
+                span(tags$i(style = paste0("background:", COL_SITUACION[[k]])), .etq_tend[[k]])))),
+          div(class = "tabla-tramos compacta", uiOutput("t_act_tabla"))),
+        p(class = "fuente", style = "margin-top:.8rem", "Descenso y aumento: tramos de 3 años o más con p < 0,05. n.s.: una misma dirección, sin significación estadística. Breve: tramo de 2 años. Estable: la tasa alterna subas y bajas. Cartografía: Natural Earth."),
+        div(style = "margin-top:.6rem", boton_descarga("t_act_desc", "Descargar situación actual (CSV)"))),
       nav_panel("¿En qué se diferencian?",
-        p(class = "subseccion-bajada", "El método por defecto es el del manuscrito en preparación. Los métodos «en desarrollo» son propuestas del equipo todavía no validadas: se incluyen para explorarlos y compararlos, no para sacar conclusiones."),
+        p(class = "subseccion-bajada", "El método por defecto es el del manuscrito en preparación. Las rachas de signo son el método nuevo desarrollado por el equipo. Los demás permiten comparar los resultados con otros criterios."),
         lapply(names(METODOS), ficha_metodo))
     )
   )
@@ -755,7 +762,7 @@ server <- function(input, output, session) {
   })
   output$t_estado <- renderUI({
     m <- METODOS[[input$t_met]]
-    cl <- switch(m$estado, "Por defecto" = "defecto", "En desarrollo" = "desarrollo", "otro")
+    cl <- switch(m$estado, "Por defecto" = "defecto", "Nuevo" = "nuevo", "otro")
     div(style = "margin:-.4rem 0 .8rem", span(class = paste("estado-metodo", cl), style = "margin-left:0", m$estado))
   })
   t_serie <- reactive({
@@ -774,8 +781,7 @@ server <- function(input, output, session) {
                     nperm = as.integer(input$t_nperm), vap = input$t_vap,
                     max_bonferroni = if (isTRUE(input$t_bonf)) 5 else NULL)),
       jp_bic = m_joinpoint(s$x, s$y, num(input$t_maxjp, 3), num(input$t_minseg, 4), input$t_bic, vap = input$t_vap),
-      retro = m_retrospectiva(s$x, s$y),
-      signos = m_signos(s$x, s$y, decimales = num(input$t_dec, 2)),
+      rachas = m_rachas(s$x, s$y, s$def, s$nv),
       its = { i <- s$x >= 2005; m_its(s$x[i], s$def[i], s$nv[i], corte = as.integer(input$t_corte)) },
       manual = m_manual(s$x, s$y, suppressWarnings(as.numeric(strsplit(input$t_cortes, "[,; ]+")[[1]]))),
       lineal = m_loglineal(s$x, s$y))
@@ -786,14 +792,17 @@ server <- function(input, output, session) {
   output$t_resumen <- renderUI({
     r <- t_res(); s <- t_serie(); tr <- r$tramos
     validate(need(nrow(tr) > 0, paste(r$notas, collapse = " ")))
-    ul <- tr[nrow(tr), ]; ca <- comportamiento_actual(s$x, s$y)
+    ul <- tr[nrow(tr), ]
+    ahora <- if (input$t_met != "rachas") {
+      ua <- m_rachas(s$x, s$y, s$def, s$nv)$tramos; ua <- ua[nrow(ua), ]
+      tagList(tags$br(), HTML(sprintf("<span style='color:#52514e;font-size:.86rem'>Qué está pasando ahora, según las rachas de signo: %s %d–%d.</span>",
+                                      chip_tendencia(ua$etiqueta), ua$desde, ua$hasta)))
+    }
     div(class = "resumen-actual",
         tags$b(t_titulo()), tags$br(),
         HTML(sprintf("Último tramo según este método: <b>%d–%d</b>, VAP %s %s", ul$desde, ul$hasta,
                      fvap(ul$VAP, ul$LI, ul$LS), chip_tendencia(ul$etiqueta))),
-        tags$br(),
-        HTML(sprintf("<span style='color:#52514e;font-size:.86rem'>Comportamiento actual (regla descriptiva de los últimos valores, en desarrollo): %s %d–%d.</span>",
-                     ca$direccion, ca$desde, ca$hasta)))
+        ahora)
   })
   output$t_graf <- renderPlotly({
     r <- t_res(); s <- t_serie()
@@ -820,6 +829,67 @@ server <- function(input, output, session) {
       comparar_metodos(s$x, s$y, s$def, s$nv, h = if (length(s$x) < 30) 4 else 5))
   })
   output$t_comp <- renderPlotly(graf_comparacion(t_comp()))
+
+  # Situación actual: tramo más reciente de cada jurisdicción según las rachas de signo
+  t_actual <- reactive({
+    per <- input$t_per; ind <- input$t_ind
+    validate(need(diff(per) + 1 >= 8, "Elegí un período de al menos 8 años."))
+    do.call(rbind, lapply(c("00", prov$cod), function(cd) {
+      s <- tmi[tmi$cod == cd & tmi$anio >= per[1] & tmi$anio <= per[2], ]
+      s <- s[order(s$anio), ]
+      tr <- m_rachas(s$anio, s[[ind]], s[[COL_DEF[[ind]]]], s$nacidos_vivos)$tramos
+      cbind(cod = cd, jurisdiccion = s$jurisdiccion[1], iso = s$iso[1], tr[nrow(tr), ], stringsAsFactors = FALSE)
+    }))
+  })
+  output$t_mapa <- renderPlotly({
+    d <- t_actual()
+    d$txt <- sprintf("<b>%s</b><br>%s, %d–%d<br>Variación anual: %s %% · p = %s", d$jurisdiccion,
+                     .etq_tend[d$tendencia], d$desde, d$hasta, fsig(d$VAP), fp(d$p))
+    d <- d[match(names(MAPA), d$iso), ]
+    d$col <- unname(COL_SITUACION[d$tendencia])
+    p <- plot_ly(source = "mapa_actual")
+    for (i in seq_len(nrow(d))) {
+      m <- MAPA[[i]]
+      p <- add_trace(p, x = m$x, y = m$y, type = "scatter", mode = "lines", fill = "toself",
+                     fillcolor = d$col[i], line = list(color = "#9aa1ab", width = 0.6), hoveron = "fills",
+                     text = d$txt[i], hoverinfo = "text", name = d$jurisdiccion[i], showlegend = FALSE)
+    }
+    k <- which(d$iso == "AR-C")
+    p <- add_trace(p, x = -58.44, y = mercator(-34.61), type = "scatter", mode = "markers",
+                   marker = list(size = 13, color = d$col[k], line = list(color = "#9aa1ab", width = 1)),
+                   text = d$txt[k], hoverinfo = "text", name = "CABA", showlegend = FALSE)
+    p <- layout(p, xaxis = list(visible = FALSE, fixedrange = TRUE),
+                yaxis = list(visible = FALSE, fixedrange = TRUE, scaleanchor = "x", scaleratio = 1),
+                margin = list(l = 0, r = 0, t = 0, b = 0), paper_bgcolor = "rgba(0,0,0,0)",
+                plot_bgcolor = "rgba(0,0,0,0)", hovermode = "closest", dragmode = FALSE,
+                separators = ",.", font = list(family = FUENTE),
+                hoverlabel = list(bgcolor = "#ffffff", bordercolor = COL$grilla, font = list(family = FUENTE, size = 13, color = COL$tinta)))
+    mapa_actual_listo(TRUE)
+    event_register(config(p, displayModeBar = FALSE, locale = "es"), "plotly_click")
+  })
+  mapa_actual_listo <- reactiveVal(FALSE)
+  clic_actual <- reactive({ req(mapa_actual_listo()); event_data("plotly_click", source = "mapa_actual", priority = "event") })
+  observeEvent(clic_actual(), {
+    n <- clic_actual()$curveNumber[1]
+    if (is.null(n) || is.na(n) || n > length(MAPA)) return()
+    iso <- if (n == length(MAPA)) "AR-C" else names(MAPA)[n + 1]
+    updateSelectInput(session, "t_jur", selected = prov$cod[prov$iso == iso])
+    updateSelectInput(session, "t_met", selected = "rachas")
+    nav_select("t_tab", "Resultado")
+  })
+  output$t_act_tabla <- renderUI({
+    d <- t_actual()
+    HTML(.tabla_html(data.frame(d$jurisdiccion, vapply(d$etiqueta, chip_tendencia, ""), sprintf("%d–%d", d$desde, d$hasta),
+                                paste0(fsig(d$VAP), " %"), fp(d$p)),
+                     c("Jurisdicción", "Tramo actual", "Período", "Variación anual", "p")))
+  })
+  output$t_act_desc <- downloadHandler(
+    filename = function() "situacion_actual_rachas_de_signo.csv",
+    content = function(f) {
+      d <- t_actual()
+      escribir_csv(cbind(indicador = NOMBRE_INDICADOR[[input$t_ind]],
+                         d[, c("jurisdiccion", "desde", "hasta", "n", "VAP", "LI", "LS", "p", "etiqueta")]), f)
+    })
   t_comp_df <- reactive(do.call(rbind, lapply(t_comp(), resumen_metodo)))
   output$t_comp_tabla <- renderUI({
     cd <- t_comp_df()
