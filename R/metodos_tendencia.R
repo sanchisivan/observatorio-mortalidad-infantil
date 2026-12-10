@@ -325,15 +325,20 @@ m_joinpoint <- function(x, y, max_jp = 3, min_seg = 4,
 
 # Confirma un cambio reciente que el suavizado pudo atenuar. Solo usa la
 # cobertura de las dos primeras ventanas ponderadas (12 años y un paso de 6).
-.quiebre_final_bic <- function(x, y, ventana, paso, alpha) {
+.quiebre_final_bic <- function(x, y, ventana, paso, alpha, D = NULL, disp = NULL) {
   fin <- max(x)
   i <- x > fin - ventana - paso
   if (sum(i) <= ventana) return(numeric(0))
   x <- x[i]; y <- y[i]
   corte <- quiebres_bic(x, log(y), max_jp = 1L, min_seg = 4L, penalizacion = 2)$quiebres
   if (!length(corte) || corte <= fin - ventana) return(numeric(0))
-  previo <- vap_tramo(x, y, min(x), corte - 1L, alpha)
-  reciente <- vap_tramo(x, y, corte, fin, alpha)
+  if (is.null(D)) {
+    previo <- vap_tramo(x, y, min(x), corte - 1L, alpha)
+    reciente <- vap_tramo(x, y, corte, fin, alpha)
+  } else {
+    previo <- .vap_recuentos(D, min(x), corte - 1L, disp, alpha)
+    reciente <- .vap_recuentos(D, corte, fin, disp, alpha)
+  }
   if (!previo$tendencia %in% c("DESCENSO", "AUMENTO") ||
       !reciente$tendencia %in% c("DESCENSO", "AUMENTO", "ESTABLE") ||
       previo$tendencia == reciente$tendencia) return(numeric(0))
@@ -395,7 +400,7 @@ m_joinpoint <- function(x, y, max_jp = 3, min_seg = 4,
     }
     cursor <- cursor - bloque
   }
-  final_bic <- if (!length(recientes)) .quiebre_final_bic(x, tasa, ventana, bloque, alpha) else numeric(0)
+  final_bic <- if (!length(recientes)) .quiebre_final_bic(x, tasa, ventana, bloque, alpha, D, disp_bloques) else numeric(0)
   if (length(final_bic)) fin_historico <- final_bic - 1L
   i <- x <= fin_historico
   n <- sum(i)
@@ -409,7 +414,7 @@ m_joinpoint <- function(x, y, max_jp = 3, min_seg = 4,
 
 # Busca períodos de 4 a 8 tasas consecutivas sin descenso dentro de descensos largos.
 # El recorrido observado propone una pausa y el BIC evalúa sus dos cortes juntos.
-.pausas_en_descensos <- function(x, y, tramos, alpha) {
+.pausas_en_descensos <- function(x, y, tramos, alpha, D = NULL, disp = NULL) {
   anios <- 4L
   max_anios <- 8L
   margen <- 3L
@@ -431,7 +436,8 @@ m_joinpoint <- function(x, y, max_jp = 3, min_seg = 4,
         caida <- 1 - (1 + tr$VAP / 100)^(largo - 1L)
         recorrido <- 1 - min(tasas) / max(tasas)
         if (recorrido > caida / 2) next
-        vap <- vap_tramo(x_periodo, tasas, x_periodo[1], tail(x_periodo, 1L), alpha)
+        vap <- if (is.null(D)) vap_tramo(x_periodo, tasas, x_periodo[1], tail(x_periodo, 1L), alpha)
+               else .vap_recuentos(D, x_periodo[1], tail(x_periodo, 1L), disp, alpha)
         if (vap$tendencia == tr$tendencia) next
         posibles[[length(posibles) + 1L]] <- data.frame(desde = vap$desde, hasta = vap$hasta, amplitud = recorrido)
       }
@@ -597,7 +603,7 @@ m_joinpoint <- function(x, y, max_jp = 3, min_seg = 4,
   q <- .seleccionar_quiebres_recientes(x, y, suavizar_en_log, alpha, D)
   cortes <- sort(c(q$historicos, q$recientes, q$final_bic))
   r <- tramos_de(cortes)
-  pausas <- .pausas_en_descensos(x, y, r$tramos, alpha)
+  pausas <- .pausas_en_descensos(x, y, r$tramos, alpha, D, r$dispersion)
   if (NROW(pausas)) {
     cortes <- sort(c(cortes, pausas$desde, pausas$hasta + 1L))
     r <- tramos_de(cortes)

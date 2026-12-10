@@ -102,16 +102,65 @@ texto_tendencia <- function(r, ind) {
   if (ul$tendencia == "SIN DATOS")
     return(sprintf("Las tasas disponibles entre %d y %d no alcanzan para estimar la tendencia de la %s.", ul$desde, ul$hasta, nom))
   ic <- sprintf("intervalo de confianza del 95 %%: %s a %s %%", fsig(ul$LI), fsig(ul$LS))
+  pr <- if (nrow(tr) > 1 && tr$tendencia[nrow(tr) - 1] != "SIN DATOS") tr[nrow(tr) - 1, ] else NULL
+  previo <- if (is.null(pr)) "" else pr$tendencia
+  if (ul$tendencia == "ESTABLE" && previo == "DESCENSO")
+    return(sprintf("Desde %d la %s dejó de descender: entre %d y %d no mostró un cambio estadísticamente significativo (variación anual estimada %s %%; %s). En el tramo anterior (%d–%d) había bajado %s %% por año.",
+                   ul$desde, nom, ul$desde, ul$hasta, fsig(ul$VAP), ic, pr$desde, pr$hasta, fnum(abs(pr$VAP))))
+  if (ul$tendencia == "AUMENTO" && previo == "DESCENSO")
+    return(sprintf("En %d–%d, la %s aumentó en promedio %s %% por año (%s), después de bajar %s %% por año en %d–%d.",
+                   ul$desde, ul$hasta, nom, fnum(abs(ul$VAP)), ic, fnum(abs(pr$VAP)), pr$desde, pr$hasta))
+  if (ul$tendencia == "DESCENSO" && previo %in% c("ESTABLE", "AUMENTO") && ul$desde >= ul$hasta - 12)
+    return(sprintf("En %d–%d, la %s volvió a descender, en promedio %s %% por año (%s), después de un período %s (%d–%d).",
+                   ul$desde, ul$hasta, nom, fnum(abs(ul$VAP)), ic,
+                   if (previo == "AUMENTO") "de aumento" else "sin cambio significativo", pr$desde, pr$hasta))
   base <- switch(ul$tendencia,
     DESCENSO = sprintf("En %d–%d, la %s descendió en promedio %s %% por año (%s).", ul$desde, ul$hasta, nom, fnum(abs(ul$VAP)), ic),
     AUMENTO = sprintf("En %d–%d, la %s aumentó en promedio %s %% por año (%s).", ul$desde, ul$hasta, nom, fnum(abs(ul$VAP)), ic),
     sprintf("Entre %d y %d, la %s no mostró un cambio estadísticamente significativo. La variación anual estimada fue %s %% (%s).",
             ul$desde, ul$hasta, nom, fsig(ul$VAP), ic))
-  if (nrow(tr) > 1 && tr$tendencia[nrow(tr) - 1] != "SIN DATOS") {
-    pr <- tr[nrow(tr) - 1, ]
+  if (!is.null(pr))
     base <- paste(base, sprintf("En el tramo anterior (%d–%d) la variación anual fue %s %%.", pr$desde, pr$hasta, fsig(pr$VAP)))
-  }
   base
+}
+
+# Lectura del último tramo a la luz del anterior. Si al final hay varios tramos seguidos sin
+# cambio significativo, se leen juntos desde el primero.
+.lectura_tramo <- function(r, ult) {
+  tr <- r$tramos; n <- nrow(tr)
+  if (!n || tr$tendencia[n] == "SIN DATOS") return(list(caso = "sin_datos"))
+  ul <- tr[n, ]; k <- n
+  if (ul$tendencia == "ESTABLE") while (k > 1 && tr$tendencia[k - 1] == "ESTABLE") k <- k - 1
+  pr <- if (k > 1 && tr$tendencia[k - 1] != "SIN DATOS") tr[k - 1, ] else NULL
+  caso <- switch(ul$tendencia,
+    ESTABLE = if (is.null(pr)) "sin_cambio" else if (pr$tendencia == "DESCENSO") "dejo_de_bajar" else "dejo_de_subir",
+    AUMENTO = if (!is.null(pr) && pr$tendencia == "DESCENSO") "paso_a_subir" else "sube",
+    DESCENSO = if (!is.null(pr) && pr$tendencia %in% c("AUMENTO", "ESTABLE") && ul$desde >= ult - 12) "volvio_a_bajar" else "baja",
+    "sin_datos")
+  list(caso = caso, ul = ul, pr = pr, k = k, desde = tr$desde[k], reciente = tr$desde[k] >= ult - 12)
+}
+
+# Verbo para las frases sobre los componentes («la mortalidad neonatal ...»), en singular o plural.
+.verbo_historia <- function(r, ult, plural = FALSE) {
+  l <- .lectura_tramo(r, ult)
+  v <- function(sg, pl) if (plural) pl else sg
+  switch(l$caso,
+    sin_cambio = v("no muestra cambios significativos", "no muestran cambios significativos"),
+    dejo_de_bajar = if (l$reciente) sprintf("%s (sin cambio significativo desde %d)", v("dejó de descender", "dejaron de descender"), l$desde)
+                    else sprintf("%s un descenso significativo desde %d", v("no muestra", "no muestran"), l$desde),
+    dejo_de_subir = sprintf("%s (sin cambio significativo desde %d)", v("dejó de aumentar", "dejaron de aumentar"), l$desde),
+    paso_a_subir = sprintf("%s desde %d", v("pasó a aumentar", "pasaron a aumentar"), l$ul$desde),
+    sube = v("aumenta", "aumentan"),
+    volvio_a_bajar = sprintf("%s desde %d", v("volvió a descender", "volvieron a descender"), l$ul$desde),
+    baja = v("sigue descendiendo", "siguen descendiendo"),
+    v("no tiene una tendencia estimable", "no tienen una tendencia estimable"))
+}
+
+# Frase de los componentes: si ambos cuentan lo mismo, se dice una sola vez.
+.frase_componentes <- function(R) {
+  a <- .verbo_historia(R$tend$TMN, R$ult); b <- .verbo_historia(R$tend$TMPN, R$ult)
+  if (identical(a, b)) sprintf("la mortalidad neonatal y la posneonatal %s", .verbo_historia(R$tend$TMN, R$ult, plural = TRUE))
+  else sprintf("la mortalidad neonatal %s y la posneonatal %s", a, b)
 }
 
 .verbo_tendencia <- function(r) {
@@ -137,7 +186,9 @@ texto_tendencia <- function(r, ind) {
                 actual = texto_tendencia(R$tend$TMI, "TMI"), historia = NULL, frase = ""))
   }
   s <- R$s; ini <- R$ini; lugar <- R$lugar
-  ul <- tr[n, ]; prev <- tr[seq_len(n - 1), , drop = FALSE]; pr <- if (n > 1) tr[n - 1, ] else NULL
+  lec <- .lectura_tramo(R$tend$TMI, R$ult)
+  ul <- tr[n, ]; k <- if (is.null(lec$k)) n else lec$k
+  prev <- tr[seq_len(k - 1), , drop = FALSE]; pr <- if (k > 1) tr[k - 1, ] else NULL
   sin_cambio <- prev[prev$tendencia == "ESTABLE", ]
   aumentos <- prev[prev$tendencia == "AUMENTO", ]
   ritmo <- function(v) fnum(abs(v))
@@ -159,16 +210,43 @@ texto_tendencia <- function(r, ind) {
     titular <- sprintf("Con los datos recientes no se puede estimar la tendencia en %s", lugar)
     actual <- texto_tendencia(R$tend$TMI, "TMI")
   } else if (ul$tendencia %in% c("ESTABLE", "AUMENTO")) {
+    desde <- lec$desde
     if (ul$tendencia == "AUMENTO") {
       titular <- sprintf("La mortalidad infantil aumentó en %s entre %d y %d", lugar, ul$desde, ul$hasta)
       actual <- sprintf("Entre %d y %d la tasa aumentó %s %% por año en promedio, un aumento estadísticamente significativo.",
                         ul$desde, ul$hasta, ritmo(ul$VAP))
+    } else if (lec$caso == "dejo_de_bajar") {
+      titular <- if (lec$reciente) sprintf("La mortalidad infantil dejó de descender en %s", lugar)
+                 else sprintf("La mortalidad infantil no muestra un descenso significativo en %s desde %d", lugar, desde)
+      actual <- sprintf("Desde %d dejó de descender: entre %d y %d la tasa no mostró un cambio estadísticamente significativo.",
+                        desde, desde, ul$hasta)
+      # Precedentes: períodos anteriores sin descenso significativo.
+      # Precedentes: períodos sin descenso que siguieron a un descenso (no cuenta el comienzo de la serie).
+      tras_descenso <- vapply(seq_len(nrow(prev)), function(i) {
+        j <- i
+        while (j > 1 && prev$tendencia[j - 1] == prev$tendencia[i]) j <- j - 1
+        j > 1 && prev$tendencia[j - 1] == "DESCENSO"
+      }, logical(1))
+      pc <- prev[tras_descenso & prev$tendencia == "ESTABLE", , drop = FALSE]
+      pa <- prev[tras_descenso & prev$tendencia == "AUMENTO", , drop = FALSE]
+      antecedentes <- c(
+        if (nrow(pc)) sprintf("Ya había ocurrido antes: el análisis no detectó cambios significativos %s.", entre(pc)),
+        if (nrow(pa)) sprintf("%s el análisis detectó aumentos significativos %s.",
+                              if (nrow(pc)) "Además," else "Ya había ocurrido antes:", entre(pa)))
+      if (!length(antecedentes))
+        antecedentes <- sprintf("Es la primera vez desde %d que el análisis detecta que la tasa deja de bajar.", ini)
+    } else if (lec$caso == "dejo_de_subir") {
+      titular <- sprintf("La mortalidad infantil dejó de aumentar en %s", lugar)
+      actual <- sprintf("Desde %d dejó de aumentar: entre %d y %d la tasa no mostró un cambio estadísticamente significativo.",
+                        desde, desde, ul$hasta)
     } else {
       titular <- sprintf("La mortalidad infantil no muestra cambios significativos en %s", lugar)
-      actual <- sprintf("Entre %d y %d la tasa no mostró un cambio estadísticamente significativo.", ul$desde, ul$hasta)
+      actual <- sprintf("Entre %d y %d la tasa no mostró un cambio estadísticamente significativo.", desde, ul$hasta)
     }
     if (!is.null(pr) && pr$tendencia == "DESCENSO")
       actual <- paste(sprintf("Entre %d y %d la tasa bajó %s %% por año en promedio.", pr$desde, pr$hasta, ritmo(pr$VAP)), actual)
+    else if (!is.null(pr) && pr$tendencia == "AUMENTO" && ul$tendencia == "ESTABLE")
+      actual <- paste(sprintf("Entre %d y %d la tasa aumentó %s %% por año en promedio.", pr$desde, pr$hasta, ritmo(pr$VAP)), actual)
   } else if (!is.null(pr) && pr$tendencia %in% c("AUMENTO", "ESTABLE") && ul$desde >= R$ult - 12) {
     pausa <- if (pr$tendencia == "AUMENTO") "de aumento" else "sin cambio estadísticamente significativo"
     titular <- sprintf("La mortalidad infantil volvió a bajar en %s", lugar)
@@ -203,8 +281,8 @@ reporte_mensajes <- function(R) {
   if (u$def_infantiles < 50) m1 <- paste(m1, "Con tan pocas defunciones, la diferencia entre un año y otro puede deberse al azar.")
   h <- .historia_tmi(R)
   m <- c(m, m1, h$actual, h$historia)
-  m <- c(m, sprintf("El %d %% de las muertes ocurrió en el primer mes de vida (período neonatal). En su último tramo, la mortalidad neonatal %s y la posneonatal %s.",
-                    R$pct_neo, .verbo_tendencia(R$tend$TMN), .verbo_tendencia(R$tend$TMPN)))
+  m <- c(m, sprintf("El %d %% de las muertes ocurrió en el primer mes de vida (período neonatal). En su último tramo, %s.",
+                    R$pct_neo, .frase_componentes(R)))
   rk <- R$ranking
   if (R$cod == "00") {
     q <- R$cuartiles; c1 <- q$TMI[q$cuartil == "Q1"]; c4 <- q$TMI[q$cuartil == "Q4"]
