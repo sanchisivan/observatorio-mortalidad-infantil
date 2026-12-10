@@ -101,7 +101,7 @@ AYUDA_GRAFICOS <- list(
   p_serie = c("Cómo comparar la evolución provincial",
     "Cada línea muestra las tasas anuales de una jurisdicción o del país. En jurisdicciones con pocos nacimientos, unas pocas defunciones pueden cambiar mucho la tasa de un año a otro."),
   sa_graf = c("Qué es la tasa de referencia", AYUDA_TASA_REFERENCIA,
-    "Las barras muestran la tasa de referencia y los rombos la registrada. La tabla indica el período de ajuste y el intervalo de confianza del 95 % de la estimación."),
+    "Las barras muestran la tasa de referencia y los rombos la registrada en el último año con datos. La línea vertical marca la tasa registrada del total del país en ese año. La tabla indica el período de ajuste y el intervalo de confianza del 95 % de la estimación."),
   t_graf = c("Cómo leer los tramos de tendencia",
     "Los puntos muestran las tasas registradas. La línea ámbar identifica los tramos sin cambio estadísticamente significativo. Las marcas verticales señalan los quiebres y podés elegir cómo sombrear el fondo.",
     "El fondo y las líneas continuas corresponden a los tramos del método. En Quiebres recientes ponderados cada tasa positiva pertenece a un solo tramo, con ambos extremos incluidos. El año del quiebre es el primero del tramo nuevo y la marca vertical se dibuja entre ese año y el anterior. Pasá el cursor sobre un punto para ver su tramo."),

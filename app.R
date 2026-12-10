@@ -1032,8 +1032,8 @@ server <- function(input, output, session) {
            paste(d$inicio_ajuste, d$fin_ajuste, sep = "–"))
   }
   detalle_referencia <- function(d) {
-    sprintf("<b>%s</b><br>Tasa de referencia: %s por 1.000 nacidos vivos<br>Período de ajuste: %s",
-            d$jurisdiccion, fnum(d$tasa_referencia, 2), periodo_ajuste(d))
+    sprintf("<b>%s</b><br>Tasa de referencia para %d: %s por 1.000 nacidos vivos<br>Período de ajuste: %s",
+            d$jurisdiccion, d$anio, fnum(d$tasa_referencia, 2), periodo_ajuste(d))
   }
   valores_referencia <- function(indicador) {
     d <- tasas_referencia(indicador)
@@ -1209,7 +1209,13 @@ server <- function(input, output, session) {
   sa_datos <- reactive(tasas_referencia(input$sa_ind))
   output$sa_graf <- renderPlotly({
     d <- sa_datos()
-    d$detalle <- sprintf("%s<br>Tasa registrada: %s", detalle_referencia(d), fnum(d$tasa_registrada, 2))
+    ic <- ifelse(is.na(d$referencia_ic95_li) | is.na(d$referencia_ic95_ls), "",
+                 sprintf(" (IC 95 %%: %s a %s)", fnum(d$referencia_ic95_li, 2), fnum(d$referencia_ic95_ls, 2)))
+    d$detalle <- sprintf("<b>%s</b><br>Tasa registrada en %d: %s por 1.000 nacidos vivos (%s defunciones)<br>Tasa de referencia para %d: %s%s<br>Período de ajuste: %s",
+                         d$jurisdiccion, d$anio, fnum(d$tasa_registrada, 2), fent(d$defunciones_registradas), d$anio,
+                         ifelse(is.na(d$tasa_referencia), "sin estimación", fnum(d$tasa_referencia, 2)), ic, periodo_ajuste(d))
+    # Tasa registrada del total del país en el mismo año, como en el ranking de Provincias.
+    pais <- nac[[input$sa_ind]][nac$anio == ANIO_SITUACION]
     p <- plot_ly(d, y = ~jurisdiccion)
     p <- add_trace(p, x = ~tasa_referencia, type = "bar", orientation = "h",
                    name = "Tasa de referencia", marker = list(color = "#5C84AF"), text = ~detalle,
@@ -1218,10 +1224,19 @@ server <- function(input, output, session) {
                    name = "Tasa registrada", marker = list(symbol = "diamond", size = 9, color = COL$pizarra,
                                                       line = list(color = COL$superficie, width = 1)),
                    text = ~detalle, hovertemplate = "%{text}<extra></extra>")
+    # La línea se dibuja detrás de las barras (shapes); esta traza de un punto solo aporta la leyenda.
+    p <- add_trace(p, x = pais, y = d$jurisdiccion[1], type = "scatter", mode = "lines",
+                   name = sprintf("Argentina %d: %s", ANIO_SITUACION, fnum(pais, 2)),
+                   line = list(color = COL$tinta, width = 2), inherit = FALSE,
+                   hovertemplate = sprintf("<b>Argentina</b><br>Tasa registrada en %d: %s por 1.000 nacidos vivos<extra></extra>",
+                                           ANIO_SITUACION, fnum(pais, 2)))
     p <- estilo(p, hover = "closest", margen = list(l = 8, r = 24, t = 36, b = 30))
     layout(p, bargap = 0.34,
            legend = list(y = 1, yanchor = "bottom"),
-           xaxis = list(rangemode = "tozero", showgrid = TRUE, gridcolor = COL$grilla),
+           xaxis = list(range = c(0, 1.05 * max(d$tasa_referencia, d$tasa_registrada, pais, na.rm = TRUE)),
+                        showgrid = TRUE, gridcolor = COL$grilla),
+           shapes = list(list(type = "line", layer = "below", x0 = pais, x1 = pais, yref = "paper", y0 = 0, y1 = 1,
+                              line = list(color = COL$tinta, width = 2))),
            yaxis = list(categoryorder = "array", categoryarray = rev(d$jurisdiccion), showgrid = FALSE,
                         tickfont = list(color = COL$tinta2, size = 11)))
   })
