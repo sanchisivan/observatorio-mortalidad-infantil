@@ -141,7 +141,12 @@ texto_tendencia <- function(r, ind) {
   sin_cambio <- prev[prev$tendencia == "ESTABLE", ]
   aumentos <- prev[prev$tendencia == "AUMENTO", ]
   ritmo <- function(v) fnum(abs(v))
-  entre <- function(d) paste(sprintf("entre %d y %d", d$desde, d$hasta), collapse = " y ")
+  # Los períodos contiguos se nombran juntos (por ejemplo, 1993–1999 y 2000–2003 como 1993–2003).
+  entre <- function(d) {
+    d <- d[order(d$desde), , drop = FALSE]
+    g <- cumsum(c(TRUE, d$desde[-1] > d$hasta[-nrow(d)] + 1L))
+    paste(sprintf("entre %d y %d", tapply(d$desde, g, min), tapply(d$hasta, g, max)), collapse = " y ")
+  }
   v0 <- s$TMI[s$anio == ini]; v1 <- s$TMI[s$anio == R$ult]
   historia <- if (v1 < v0)
     sprintf("Desde %d la tasa bajó %s %%, de %s a %s por 1.000.", ini, fnum((1 - v1 / v0) * 100, 0), fnum(v0), fnum(v1))
@@ -164,7 +169,7 @@ texto_tendencia <- function(r, ind) {
     }
     if (!is.null(pr) && pr$tendencia == "DESCENSO")
       actual <- paste(sprintf("Entre %d y %d la tasa bajó %s %% por año en promedio.", pr$desde, pr$hasta, ritmo(pr$VAP)), actual)
-  } else if (!is.null(pr) && pr$tendencia %in% c("AUMENTO", "ESTABLE")) {
+  } else if (!is.null(pr) && pr$tendencia %in% c("AUMENTO", "ESTABLE") && ul$desde >= R$ult - 12) {
     pausa <- if (pr$tendencia == "AUMENTO") "de aumento" else "sin cambio estadísticamente significativo"
     titular <- sprintf("La mortalidad infantil volvió a bajar en %s", lugar)
     actual <- sprintf("Entre %d y %d la tasa descendió en promedio %s %% por año, un descenso estadísticamente significativo, después de un período %s (%d–%d).",
@@ -172,7 +177,8 @@ texto_tendencia <- function(r, ind) {
   } else {
     con_descenso_previo <- !is.null(pr) && pr$tendencia == "DESCENSO"
     lento <- con_descenso_previo && abs(ul$VAP) < 0.6 * abs(pr$VAP) && ul$desde >= R$ult - 12
-    titular <- sprintf("La mortalidad infantil %s en %s%s", if (con_descenso_previo) "sigue bajando" else "baja",
+    # Un descenso que empezó hace más de 12 años se informa como continuidad, no como novedad.
+    titular <- sprintf("La mortalidad infantil %s en %s%s", if (con_descenso_previo || ul$desde < R$ult - 12) "sigue bajando" else "baja",
                        lugar, if (lento) ", aunque más lentamente" else "")
     comp <- if (!con_descenso_previo) ""
       else if (abs(round(abs(ul$VAP), 1) - round(abs(pr$VAP), 1)) <= 0.3)
@@ -284,7 +290,7 @@ reporte_textos <- function(R) {
 reporte_notas <- function(R) {
   c(
     "Las defunciones y los nacimientos se asignan a la jurisdicción de residencia de la madre.",
-    "Tendencia: quiebres recientes ponderados. La búsqueda usa ventanas de 12 años y BIC para el período histórico y para evaluar pausas candidatas. La variación anual de cada tramo se estima por regresión log-lineal sobre las tasas observadas positivas. Los intervalos y los valores p de los tramos dependen de los cortes elegidos.",
+    "Tendencia: quiebres recientes ponderados. Busca cambios de ritmo desde el último año hacia atrás, en ventanas de 12 años, y confirma cada corte reciente con las tasas observadas mediante un contraste que tiene en cuenta la búsqueda entre años candidatos. Cada año pesa según la precisión que dan sus defunciones. El período anterior se divide con BIC y dentro de los descensos se identifican pausas de cuatro a ocho años. La variación anual de cada tramo se estima por regresión log-lineal ponderada sobre las tasas observadas. Los intervalos y los valores p de los tramos dependen de los cortes elegidos.",
     "Tasa de referencia: valor que, según el análisis estadístico de la serie, representa la situación actual de cada jurisdicción. Puede coincidir con el último año o resumir un período reciente.",
     "Causas de defunción: Clasificación Internacional de Enfermedades, 10.ª revisión (CIE-10), en siete grandes grupos.",
     sprintf("Fuentes: Dirección de Estadísticas e Información de Salud (DEIS), Ministerio de Salud de la Nación, %d–%d. Cuartiles de pobreza estructural: INDEC, censo %s.", R$ini, R$ult, R$censo_nbi),

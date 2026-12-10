@@ -119,15 +119,27 @@ desde la serie DEIS, con independencia de ese archivo histórico.
 | Períodos a elección / un solo período | Herramientas | `m_manual()`, `m_loglineal()` |
 
 El método principal adapta el modo de tasas de `appProyeccion_v3` (documento
-*Proyección de Tuberculosis Notificada*, secciones 4–6). Recorre la serie hacia atrás
-con ventanas de 12 años, suavizadas por separado. Los pesos decrecen exponencialmente
-hacia el pasado (coeficiente 0,40 por año). Un corte exige una reducción superior
-al 2 % del error ponderado y `p < 0,05` en el contraste de cambio de pendiente sobre
-las tasas suavizadas y sobre las observadas en ese mismo año. Los cortes ponderados
-requieren al menos tres observaciones de cada lado.
+*Proyección de Tuberculosis Notificada*, secciones 4–6) y usa las defunciones de
+cada año para medir su precisión. Recorre la serie hacia atrás con ventanas de 12
+años. En cada ventana suaviza las tasas por separado y, con pesos que decrecen
+exponencialmente hacia el pasado (coeficiente 0,40 por año), propone el año de
+corte que más reduce el error ponderado, con `p < 0,05` en la tasa suavizada y una
+mejora superior al 2 %. Los cortes requieren al menos tres observaciones de cada lado.
+
+El corte se confirma sobre el logaritmo de las tasas observadas con una regresión
+ponderada por la precisión de cada año: su varianza suma `1/defunciones` y una
+variación extra común, estimada de forma robusta con las segundas diferencias de
+la serie. Los años candidatos van de 8 a 3 años antes del final de la ventana y la
+tendencia previa se estima con hasta 18 años. El estadístico es el mayor F de
+cambio de pendiente (bisagra continua) entre los candidatos. Su valor p se obtiene
+por simulación con el diseño de la regresión (1.999 réplicas, semilla fija), de
+modo que tiene en cuenta que el año se eligió mirando los datos. El corte se fija
+si `p < 0,05`: en el año propuesto si su propio cambio es significativo o, si no,
+en el de mayor F. Sin defunciones, la función confirma el corte como el modo de
+tasas original: `p < 0,05` en la tasa suavizada y en la observada en ese mismo año.
 
 Con un corte, la búsqueda se reinicia justo antes de él. Si no se acepta un corte,
-se comparan las dos mitades disjuntas de la ventana. Se pasa al BIC simple cuando
+se comparan las dos mitades disjuntas de la ventana, con la misma ponderación. Se pasa al BIC simple cuando
 las dos muestran una misma dirección significativa y sus IC del 95 % se superponen.
 El BIC examina el período hasta el último año de esa ventana. Sin esa coincidencia,
 la ventana retrocede seis años. Si dos ventanas seguidas quedan sin corte o faltan
@@ -143,20 +155,23 @@ separar una tendencia significativa previa de un tramo final con distinta
 clasificación. Si se acepta, el BIC histórico se aplica hasta el año anterior a
 ese corte.
 
-Dentro de cada descenso significativo de al menos diez tasas se revisan ventanas
-de cuatro años consecutivos, dejando al menos tres observaciones a cada lado y
-entre ventanas seleccionadas. El recorrido entre la tasa mínima y la máxima,
-como porcentaje de la máxima, debe ser como máximo la mitad de la caída
-estimada en tres años según el ajuste inicial. La ventana debe tener una
-clasificación distinta de la del descenso inicial. Se prueban primero las ventanas
-de menor recorrido. Se incorporan los dos cortes de una pausa solo si reducen el
+Dentro de cada descenso significativo de al menos diez tasas se revisan períodos
+de cuatro a ocho años consecutivos, dejando al menos tres observaciones a cada
+lado y entre pausas seleccionadas. El recorrido entre la tasa mínima y la máxima,
+como porcentaje de la máxima, debe ser como máximo la mitad de la caída que
+predice el descenso para ese período, y el período no debe mostrar un descenso
+significativo propio. Se incorporan los dos cortes de una pausa solo si reducen el
 BIC de las regresiones log-lineales separadas sobre las tasas observadas del
-descenso que se está revisando. El BIC cuenta dos coeficientes de regresión y la
-ubicación por cada corte nuevo.
+descenso que se está revisando; en cada vuelta se agrega la pausa que más lo
+reduce. El BIC cuenta dos coeficientes de regresión y la ubicación por cada corte
+nuevo. Si una pausa deja entre ella y un corte un resto de menos de cinco años,
+ese resto se une al tramo de descenso vecino; nunca se quitan cortes recientes.
 
 El último quiebre marca el comienzo del tramo que se muestra en **Tendencia por
-provincia**. La línea, la VAP y su intervalo se estiman por separado mediante
-regresión log-lineal con las tasas observadas positivas de cada tramo. Cada año
+provincia**. La línea, la VAP y su intervalo se estiman por separado en cada
+tramo mediante regresión log-lineal sobre las tasas observadas positivas,
+ponderada por la precisión de cada año, con una dispersión común estimada con
+todos los tramos. Cada año
 se asigna a un solo tramo. El año de corte se incluye como primera observación del
 tramo nuevo. En el gráfico, la marca del quiebre se dibuja entre el último año de
 un tramo y el primero del siguiente. Al pasar el cursor sobre un dato se indica

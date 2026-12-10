@@ -598,7 +598,7 @@ panel_tendencias <- div(class = "contenedor",
         p(class = "fuente", style = "margin-top:.8rem", "Los quiebres recientes ponderados se estiman para el indicador y el rango de años seleccionados. Cartografía: Natural Earth."),
         div(style = "margin-top:.6rem", boton_descarga("t_act_desc", "Descargar resultados por provincia (CSV)"))),
       nav_panel("¿En qué se diferencian?",
-        p(class = "subseccion-bajada", "El método principal, adaptado de la aplicación de proyecciones de tuberculosis, busca primero los quiebres en los últimos años y usa regresión segmentada con BIC para el período anterior."),
+        p(class = "subseccion-bajada", "El método principal, adaptado de la aplicación de proyecciones de tuberculosis, busca primero los quiebres en los últimos años, tiene en cuenta las defunciones de cada año y usa regresión segmentada con BIC para el período anterior."),
         lapply(names(METODOS), ficha_metodo))
     )
   )
