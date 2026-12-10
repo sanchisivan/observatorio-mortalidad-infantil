@@ -10,6 +10,7 @@
 #     Salud), nacidos vivos y defunciones infantiles, neonatales y
 #     posneonatales por jurisdicción de residencia, total país 1980–2024
 #     (base compilada por J. C. Bossio; `salidas/datos_limpios.csv`).
+#   - La tasa de referencia provincial se recalcula a partir de la serie DEIS.
 #   - panel_provincial_2005_2024.csv : DEIS, datos abiertos y anuarios (causas
 #     CIE-10, características del nacimiento) + INDEC (NBI). Repositorio del
 #     artículo: github.com/sanchisivan/infant-mortality-argentina-1980-2024
@@ -55,6 +56,13 @@ serie <- data.frame(
 )
 serie <- serie[order(serie$cod, serie$anio), ]
 guardar(serie, "tmi_jurisdicciones_1980_2024.csv")
+source(file.path("R", "metodos_tendencia.R"), encoding = "UTF-8")
+source(file.path("R", "situacion_actual.R"), encoding = "UTF-8")
+# Usar exactamente las tasas que leerá Tendencias (misma precisión de serialización).
+serie_publicada <- utils::read.csv(file.path("data", "tmi_jurisdicciones_1980_2024.csv"),
+                                   fileEncoding = "UTF-8", colClasses = c(cod = "character"))
+situacion <- referencias_provinciales(serie_publicada)
+guardar(situacion, "situacion_actual_jurisdicciones.csv")
 
 # 2. Causas y características del nacimiento 2005–2024 ------------------------
 p <- leer("panel_provincial_2005_2024.csv")
@@ -77,6 +85,7 @@ det <- data.frame(anio = p$anio, cod = p$prov, jurisdiccion = p$provincia, nacid
 guardar(det, "determinantes_2005_2024.csv")
 
 # 3. Desigualdad entre provincias ---------------------------------------------
+guardar(leer("indices_desigualdad.csv"), "indices_desigualdad.csv")
 t3 <- leer("T3_desigualdad_anual.csv")
 guardar(t3[, c("anio", "TMI", "Gini_TMI", "Gini_TMI_LI", "Gini_TMI_LS", "Gini_TMN", "Gini_TMPN",
                "TMI_max", "prov_max", "TMI_min", "prov_min", "razon_max_min")],

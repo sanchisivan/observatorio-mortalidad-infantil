@@ -7,7 +7,7 @@
 COL <- list(
   verde = "#009F2F", pizarra = "#333C4E", petroleo = "#0E4D64", lima = "#B5C800",
   tinta = "#2b3140", tinta2 = "#555b66", tenue = "#8a8f98",
-  grilla = "#e6e8eb", eje = "#c8ccd2", superficie = "#ffffff",
+  grilla = "#edf0f3", eje = "#c8ccd2", superficie = "#ffffff",
   azul = "#2a78d6", naranja = "#eb6834", aqua = "#1baf7a", amarillo = "#eda100",
   magenta = "#e87ba4", verde_serie = "#008300", violeta = "#6250d6", rojo = "#e34948", gris = "#8a8f98"
 )
@@ -17,11 +17,8 @@ COL_INDICADOR <- c(TMI = COL$azul, TMN = COL$naranja, TMPN = COL$aqua)
 COL_CATEG <- c(COL$azul, COL$naranja, COL$aqua, COL$amarillo, COL$magenta, COL$verde_serie, COL$violeta, COL$rojo)
 COL_CAUSA <- c(P = COL$azul, Q = COL$naranja, J = COL$aqua, AB = COL$amarillo, VY = COL$magenta,
                R = COL$verde_serie, OT = COL$violeta)
-COL_TENDENCIA <- c(DESCENSO = COL$azul, ESTABLE = COL$tenue, AUMENTO = COL$rojo, `SIN DATOS` = COL$eje,
-                   DESCENSO_NS = "#86b6ef", DESCENSO_BREVE = "#86b6ef", AUMENTO_NS = "#ef9795", AUMENTO_BREVE = "#ef9795")
-# Escala divergente del mapa de situación actual (rachas de signo), de descenso a aumento.
-COL_SITUACION <- c(DESCENSO = "#174e94", DESCENSO_BREVE = "#3987e5", DESCENSO_NS = "#86b6ef", ESTABLE = "#e2e4e8",
-                   AUMENTO_NS = "#ef9795", AUMENTO_BREVE = "#e04a48", AUMENTO = "#8f1d1d")
+COL_TENDENCIA <- c(DESCENSO = COL$azul, ESTABLE = COL$tenue, AUMENTO = COL$rojo, `SIN DATOS` = COL$eje)
+COL_SITUACION <- c(DESCENSO = "#174e94", ESTABLE = "#e2e4e8", AUMENTO = "#8f1d1d", `SIN DATOS` = "#eef0f2")
 ESCALA_MAPA <- list(c(0, "#cde2fb"), c(0.25, "#86b6ef"), c(0.5, "#3987e5"), c(0.75, "#1c5cab"), c(1, "#0d366b"))
 RAMPA_ORDINAL <- c(Q1 = "#86b6ef", Q2 = "#3987e5", Q3 = "#1c5cab", Q4 = "#0d366b")
 
@@ -53,18 +50,18 @@ estilo <- function(p, ytitulo = NULL, xtitulo = NULL, leyenda = TRUE, hover = "x
     font = list(family = FUENTE, size = 13, color = COL$tinta2),
     paper_bgcolor = "rgba(0,0,0,0)", plot_bgcolor = "rgba(0,0,0,0)",
     separators = ",.", hovermode = hover, margin = margen, showlegend = leyenda,
-    hoverlabel = list(bgcolor = "#ffffff", bordercolor = COL$grilla,
-                      font = list(family = FUENTE, size = 13, color = COL$tinta)),
-    legend = list(orientation = "h", x = 0, y = 1.12, bgcolor = "rgba(0,0,0,0)",
-                  font = list(color = COL$tinta2)),
-    xaxis = list(title = list(text = xtitulo, font = list(size = 12, color = COL$tenue)),
+    hoverlabel = list(bgcolor = "#ffffff", bordercolor = "#8aa6ae", align = "left",
+                      font = list(family = FUENTE, size = 13, color = "#203b47")),
+    legend = list(orientation = "h", x = 0, y = 1.02, yanchor = "bottom", bgcolor = "rgba(0,0,0,0)",
+                  font = list(size = 12, color = COL$tinta2)),
+    xaxis = list(title = list(text = xtitulo, font = list(size = 12, color = COL$tinta2)),
                  showgrid = FALSE, zeroline = FALSE, linecolor = COL$eje, tickcolor = COL$eje,
-                 ticks = "outside", ticklen = 4, tickfont = list(color = COL$tenue),
+                 ticks = "outside", ticklen = 3, tickfont = list(size = 12, color = COL$tinta2),
                  fixedrange = TRUE, automargin = TRUE),
-    yaxis = list(title = list(text = ytitulo, font = list(size = 12, color = COL$tenue)),
+    yaxis = list(title = list(text = ytitulo, font = list(size = 12, color = COL$tinta2)),
                  gridcolor = COL$grilla, zeroline = FALSE, showline = FALSE,
                  rangemode = if (y0) "tozero" else "normal",
-                 tickfont = list(color = COL$tenue), fixedrange = TRUE, automargin = TRUE)
+                 tickfont = list(size = 12, color = COL$tinta2), fixedrange = TRUE, automargin = TRUE)
   )
   plotly::config(p, locale = "es", displaylogo = FALSE, displayModeBar = "hover",
                  modeBarButtons = list(list("toImage")),
@@ -75,23 +72,53 @@ linea <- function(color, ancho = 2) list(color = color, width = ancho, shape = "
 punto <- function(color, tam = 7) list(color = color, size = tam, line = list(color = COL$superficie, width = 1.5))
 
 # ---- piezas de interfaz --------------------------------------------------------
-cifra <- function(valor, etiqueta, detalle = NULL, clase = "") {
+cifra <- function(valor, etiqueta, detalle = NULL, clase = "", cambio = NULL) {
   htmltools::div(class = paste("cifra", clase),
     htmltools::div(class = "cifra-etiqueta", etiqueta),
     htmltools::div(class = "cifra-valor", valor),
-    if (!is.null(detalle)) htmltools::div(class = "cifra-detalle", detalle))
+    if (!is.null(detalle)) htmltools::div(class = "cifra-detalle", detalle),
+    cambio)
+}
+
+# Cambio respecto del año anterior. La diferencia se calcula con los valores tal como
+# se muestran (redondeados) y el porcentaje, con los valores exactos.
+cambio_anual <- function(actual, anterior, anio_anterior, decimales = 1) {
+  if (!length(anterior) || is.na(anterior) || anterior == 0) return(NULL)
+  dif <- round(actual, decimales) - round(anterior, decimales)
+  pct <- (actual / anterior - 1) * 100
+  previo <- fnum(anterior, decimales)
+  porcentaje <- sprintf("%s %%", fsig(pct, 1))
+  if (abs(dif) >= 10^-(decimales + 1)) {
+    clase <- if (dif > 0) "sube" else "baja"
+    flecha <- if (dif > 0) "↑" else "↓"
+    texto <- sprintf("%s %s que en %d (%s),", fnum(abs(dif), decimales),
+                     if (dif > 0) "más" else "menos", anio_anterior, previo)
+  } else if (round(pct, 1) != 0) {
+    clase <- "igual"; flecha <- "≈"
+    texto <- sprintf("Casi igual que en %d (%s),", anio_anterior, previo)
+  } else {
+    clase <- "igual"; flecha <- "="
+    texto <- sprintf("Igual que en %d (%s)", anio_anterior, previo)
+    porcentaje <- NULL
+  }
+  htmltools::div(class = paste("cifra-cambio", clase),
+    htmltools::span(class = "cifra-cambio-flecha", `aria-hidden` = "true", flecha), " ", texto,
+    if (!is.null(porcentaje)) htmltools::tagList(" ", htmltools::span(class = "cifra-cambio-pct", porcentaje)))
 }
 
 chip_tendencia <- function(t) {
+  if (is.na(t)) t <- "Sin datos"
+  if (identical(t, "ESTABLE")) t <- "Sin cambio significativo"
   e <- tolower(t)
   cl <- if (startsWith(e, "descenso")) "chip-desc" else if (startsWith(e, "aumento")) "chip-aum" else "chip-est"
   ic <- c(`chip-desc` = "↓", `chip-est` = "→", `chip-aum` = "↑")[[cl]]
-  if (grepl("n\\.s\\.|breve", e)) cl <- paste(cl, "chip-suave")   # sin significación o de 2 años
   sprintf('<span class="chip %s">%s %s</span>', cl, ic, e)
 }
 
-boton_descarga <- function(id, texto = "Descargar datos (CSV)") {
-  shiny::downloadButton(id, texto, class = "btn-sm btn-outline-secondary btn-descarga")
+# Texto corto en el botón; la descripción completa va como título (se ve al pasar el mouse y la leen los lectores de pantalla)
+boton_descarga <- function(id, texto = "Datos (CSV)", titulo = NULL) {
+  if (is.null(titulo)) titulo <- if (identical(texto, "Datos (CSV)")) "Descargar los datos del gráfico (CSV)" else texto
+  shiny::downloadButton(id, texto, class = "btn-sm btn-outline-secondary btn-descarga", title = titulo)
 }
 
 # Un solo año: lista desplegable (del más reciente al más antiguo).
@@ -100,6 +127,35 @@ sel_anio <- function(id, etiqueta, desde, hasta, elegido = hasta) {
 }
 
 # Un período: deslizador de dos puntas, para recortar desde el inicio y desde el final.
+# Selector de escala para los gráficos de evolución.
+sel_escala <- function(id) {
+  shiny::radioButtons(id, "Escala", c("Normal" = "lineal", "Logarítmica" = "log"), inline = TRUE)
+}
+
+# Eje vertical logarítmico (escala semilogarítmica: el eje de los años no cambia).
+# Las marcas se eligen por década (1-2-5, 1-2-3-5-7 o más finas) según el rango de los datos.
+escala_y <- function(p, escala) {
+  if (!identical(escala, "log")) return(p)
+  trazas <- plotly::plotly_build(p)$x$data
+  v <- unlist(lapply(trazas, function(t) if (is.numeric(t$y)) t$y), use.names = FALSE)
+  v <- v[is.finite(v) & v > 0]
+  if (!length(v)) return(p)
+  lim <- c(min(v) / 1.12, max(v) * 1.12)
+  marcas <- NULL
+  for (op in list(list(c(1, 2, 5), 4), list(c(1, 2, 3, 5, 7), 4), list(c(1, 1.5, 2, 3, 4, 5, 6, 7, 8), 3))) {
+    m <- sort(unique(as.vector(outer(op[[1]], 10^(-3:7)))))
+    m <- m[m >= lim[1] & m <= lim[2]]
+    if (length(m) >= op[[2]]) { marcas <- m; break }
+  }
+  if (is.null(marcas)) {
+    marcas <- pretty(lim, 4)
+    marcas <- marcas[marcas >= lim[1] & marcas <= lim[2]]
+  }
+  textos <- vapply(marcas, function(m) fnum(m, if (m == round(m)) 0 else if (m * 10 == round(m * 10)) 1 else 2), "")
+  plotly::layout(p, yaxis = list(type = "log", autorange = FALSE, range = log10(lim),
+                                 tickmode = "array", tickvals = marcas, ticktext = textos))
+}
+
 deslizador <- function(id, desde, hasta, etiqueta = "Período", ancho = "300px") {
   shiny::sliderInput(id, etiqueta, min = desde, max = hasta, value = c(desde, hasta), sep = "", step = 1,
                      ticks = FALSE, width = ancho)
@@ -113,4 +169,18 @@ escribir_csv <- function(d, archivo) {
   con <- file(archivo, open = "wb"); on.exit(close(con))
   writeBin(as.raw(c(0xEF, 0xBB, 0xBF)), con)
   writeBin(charToRaw(enc2utf8(paste0(paste(txt, collapse = "\r\n"), "\r\n"))), con)
+}
+
+# Cuartiles de NBI: las 24 jurisdicciones ordenadas por el porcentaje de población con NBI del censo elegido,
+# seis por cuartil (Q1 = menor NBI), y sus tasas anuales agrupadas. La clasificación queda fija para toda la serie.
+cuartiles_nbi <- function(tmi, nbi, nombres, censo, desde = 2005) {
+  n <- merge(nbi[nbi$anio == as.integer(censo), c("cod", "pct_poblacion_nbi")], nombres, by = "cod")
+  n <- n[order(n$pct_poblacion_nbi), ]
+  prov <- data.frame(prov = n$cod, provincia = n$provincia, cuartil = paste0("Q", ceiling(seq_len(nrow(n)) * 4 / nrow(n))),
+                     pnbi = n$pct_poblacion_nbi, stringsAsFactors = FALSE)
+  x <- merge(tmi[tmi$cod != "00" & tmi$anio >= desde, ], prov[, c("prov", "cuartil")], by.x = "cod", by.y = "prov")
+  s <- stats::aggregate(cbind(nv = nacidos_vivos, def = def_infantiles, neo = def_neonatales, posneo = def_posneonatales) ~ anio + cuartil,
+                        data = x, FUN = sum)
+  s$TMI <- 1000 * s$def / s$nv; s$TMN <- 1000 * s$neo / s$nv; s$TMPN <- 1000 * s$posneo / s$nv
+  list(prov = prov, serie = s[order(s$anio, s$cuartil), ])
 }

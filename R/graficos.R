@@ -2,47 +2,193 @@
 #  Gráficos del módulo de tendencias e informe descargable
 # =============================================================================
 
-.etq_tend <- c(DESCENSO = "Descenso", ESTABLE = "Estable", AUMENTO = "Aumento", `SIN DATOS` = "Sin datos",
-               DESCENSO_NS = "Descenso n.s.", DESCENSO_BREVE = "Descenso breve",
-               AUMENTO_NS = "Aumento n.s.", AUMENTO_BREVE = "Aumento breve")
-.breve <- function(cl) endsWith(cl, "_BREVE")
+.etq_tend <- c(DESCENSO = "Descenso", ESTABLE = "Sin cambio significativo", AUMENTO = "Aumento",
+               `SIN DATOS` = "Sin datos")
+
+.etiqueta_tramo <- function(e) ifelse(e == "ESTABLE", .etq_tend[["ESTABLE"]], e)
+
+.color_tramo <- function(cl) {
+  ifelse(cl == "ESTABLE", "#92510B", unname(COL_TENDENCIA[cl]))
+}
+
+# Fondo de cada tramo según su tendencia: azul si baja, gris si no hay cambio significativo
+# y rojo si sube. Tonos elegidos para que se distingan también con daltonismo.
+FONDO_TENDENCIA <- c(DESCENSO = "#dbe8fa", ESTABLE = "#efefef", AUMENTO = "#f9d6d3", `SIN DATOS` = "#f4f5f6")
+.fondo_tramo <- function(cl) unname(FONDO_TENDENCIA[cl])
+COLOR_LINEA_OBSERVADA <- "#a9b3be"
+
+# Fin de cada tramo en los gráficos: llega hasta el comienzo del tramo siguiente,
+# donde se dibuja la línea del quiebre, para que no queden años sin color.
+.fin_tramos <- function(tr) {
+  fin <- tr$hasta
+  k <- seq_len(max(nrow(tr) - 1, 0))
+  fin[k] <- pmax(tr$hasta[k], tr$desde[k + 1])
+  fin
+}
+
+.limites_bandas <- function(r) {
+  tr <- r$tramos
+  if (isTRUE(r$ajuste_por_tramo))
+    return(data.frame(desde = tr$desde - 0.5, hasta = tr$hasta + 0.5))
+  data.frame(desde = tr$desde, hasta = .fin_tramos(tr))
+}
+
+# La unión gráfica comparte un punto a mitad de año sin modificar los ajustes anuales.
+.lineas_tendencia <- function(r) {
+  l <- r$lineas
+  if (!isTRUE(r$ajuste_por_tramo) || !NROW(l)) return(l)
+  j <- which(diff(l$tramo) == 1L & diff(l$anio) == 1)
+  mitad <- data.frame(tramo = l$tramo[j], anio = l$anio[j] + 0.5,
+                      ajustado = (l$ajustado[j] + l$ajustado[j + 1L]) / 2)
+  l <- rbind(l, mitad, transform(mitad, tramo = tramo + 1L))
+  l[order(l$tramo, l$anio), ]
+}
+
+.tooltip_bandas <- function(p, bandas) {
+  htmlwidgets::onRender(p, 'function(el, x, bandas) {
+    if (el.quitarTooltipTramos) el.quitarTooltipTramos();
+    if (!bandas || !bandas.length) return;
+
+    const tooltip = document.createElement("div");
+    tooltip.className = "tooltip-fondo-tendencia";
+    tooltip.hidden = true;
+    el.appendChild(tooltip);
+
+    let frame;
+    function ocultar() {
+      cancelAnimationFrame(frame);
+      tooltip.hidden = true;
+    }
+    function mover(event) {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(function() {
+        const layout = el._fullLayout;
+        if (!layout || el.querySelector(".hoverlayer .hovertext")) {
+          tooltip.hidden = true;
+          return;
+        }
+        const rect = el.getBoundingClientRect();
+        const xAxis = layout.xaxis;
+        const yAxis = layout.yaxis;
+        const x = event.clientX - rect.left;
+        const y = event.clientY - rect.top;
+        const px = x - xAxis._offset;
+        const py = y - yAxis._offset;
+        if (px < 0 || px > xAxis._length || py < 0 || py > yAxis._length) {
+          tooltip.hidden = true;
+          return;
+        }
+        const anio = xAxis.p2d(px);
+        const banda = bandas.find(function(b) { return anio >= b.desde && anio < b.hasta; });
+        if (!banda) {
+          tooltip.hidden = true;
+          return;
+        }
+        tooltip.textContent = banda.texto;
+        tooltip.hidden = false;
+        tooltip.style.left = Math.max(0, Math.min(x + 12, rect.width - tooltip.offsetWidth - 4)) + "px";
+        const top = y + 12 + tooltip.offsetHeight <= rect.height ? y + 12 : y - 12 - tooltip.offsetHeight;
+        tooltip.style.top = Math.max(0, top) + "px";
+      });
+    }
+    el.addEventListener("pointermove", mover);
+    el.addEventListener("pointerleave", ocultar);
+    el.quitarTooltipTramos = function() {
+      ocultar();
+      el.removeEventListener("pointermove", mover);
+      el.removeEventListener("pointerleave", ocultar);
+      tooltip.remove();
+    };
+  }', data = bandas)
+}
 
 # Serie observada + tramos ajustados coloreados por tendencia.
-graf_tendencia <- function(x, y, r, ytitulo = "Tasa por 1.000 nacidos vivos") {
+graf_tendencia <- function(x, y, r, ytitulo = "Tasa por 1.000 nacidos vivos", sombreado = "tendencia") {
   tr <- r$tramos
   p <- plotly::plot_ly()
   vistos <- character(0)
+  etiqueta_ajuste <- if (isTRUE(r$ajuste_por_tramo)) "Ajuste del tramo" else "Ajuste"
+  lineas <- .lineas_tendencia(r)
   for (k in seq_len(nrow(tr))) {
-    l <- r$lineas[r$lineas$tramo == k, ]
+    l <- lineas[lineas$tramo == k, ]
     if (is.null(l) || nrow(l) == 0) next
     cl <- tr$tendencia[k]
+    etiqueta <- .etq_tend[[cl]]
+    plantilla <- sprintf("%%{x} · %%{y:.2f}<extra>%s %d–%d · %s</extra>",
+                         etiqueta_ajuste, tr$desde[k], tr$hasta[k], etiqueta)
     p <- plotly::add_trace(p, x = l$anio, y = l$ajustado, type = "scatter", mode = "lines",
-                           line = c(linea(COL_TENDENCIA[[cl]], 3), if (.breve(cl)) list(dash = "dot")),
-                           name = .etq_tend[[cl]], legendgroup = cl, showlegend = !(cl %in% vistos), hoverinfo = "skip")
+                           line = linea(.color_tramo(cl), 3),
+                           name = etiqueta, legendgroup = cl, showlegend = !(cl %in% vistos),
+                           hovertemplate = ifelse(l$anio %% 1 == 0, plantilla, "Límite de los ajustes<extra></extra>"))
     vistos <- c(vistos, cl)
   }
-  p <- plotly::add_trace(p, x = x, y = y, type = "scatter", mode = "markers", name = "Valor observado",
-                         marker = list(color = COL$tinta, size = 6, line = list(color = COL$superficie, width = 1)),
-                         hovertemplate = "%{y:.2f}<extra>Observado</extra>")
+  if (!is.null(r$suavizada)) {
+    p <- plotly::add_trace(p, x = r$suavizada$anio, y = r$suavizada$tasa_suavizada,
+                           type = "scatter", mode = "lines", name = "Suavizado de la serie completa",
+                           visible = "legendonly", line = linea(COL$tinta2, 1.5),
+                           hovertemplate = "%{x} · %{y:.2f}<extra>Suavizado de la serie completa</extra>")
+  }
+  observado <- rep("Observado", length(x))
+  if (isTRUE(r$ajuste_por_tramo)) {
+    for (k in seq_len(nrow(r$tramos))) {
+      periodo <- r$tramos[k, ]
+      dentro <- is.finite(x) & is.finite(y) & y > 0 & x >= periodo$desde & x <= periodo$hasta
+      observado[dentro] <- sprintf("Observado · tramo %d–%d", periodo$desde, periodo$hasta)
+    }
+  }
+  p <- plotly::add_trace(p, x = x, y = y, type = "scatter", mode = "lines+markers", name = "Valores observados",
+                         line = linea(COLOR_LINEA_OBSERVADA, 1.2), marker = punto(COL$tinta2, 6),
+                          connectgaps = FALSE, hovertemplate = paste0("%{x} · %{y:.2f}<extra>", observado, "</extra>"))
+  rellenos <- switch(sombreado,
+    tendencia = .fondo_tramo(tr$tendencia),
+    tramo = rep_len(c("#E7EEF7", "#F6EBDB"), nrow(tr)),
+    ninguno = character(0))
+  limites <- .limites_bandas(r)
+  bandas <- lapply(seq_along(rellenos), function(k)
+    list(type = "rect", layer = "below", x0 = limites$desde[k], x1 = limites$hasta[k],
+         yref = "paper", y0 = 0, y1 = 1, fillcolor = rellenos[k], line = list(width = 0)))
   formas <- if (length(r$quiebres) > 10) list() else
-    lapply(r$quiebres, function(q) list(type = "line", x0 = q, x1 = q, yref = "paper", y0 = 0, y1 = 1,
-                                        line = list(color = COL$eje, width = 1)))
-  notas <- list()
-  if (nrow(tr) <= 6) {
-    notas <- lapply(seq_len(nrow(tr)), function(k) list(
-      x = (tr$desde[k] + tr$hasta[k]) / 2, y = 1.0, yref = "paper", yanchor = "bottom", showarrow = FALSE,
-      text = if (is.na(tr$VAP[k])) "" else paste0(fsig(tr$VAP[k]), " %", if (!is.na(tr$p[k]) && tr$p[k] < 0.05) "*" else ""),
-      font = list(size = 12, color = COL$tinta2)))
+    lapply(r$quiebres, function(q) {
+      borde <- q - if (isTRUE(r$ajuste_por_tramo)) 0.5 else 0
+      list(type = "line", layer = "below", x0 = borde, x1 = borde, yref = "paper", y0 = 0, y1 = 1,
+           line = list(color = COL$eje, width = 1))
+    })
+  p <- estilo(p, ytitulo = ytitulo, hover = "closest", margen = list(l = 52, r = 16, t = 56, b = 36))
+  p <- plotly::layout(p, shapes = c(bandas, formas), xaxis = list(tickformat = "d"))
+  texto <- sprintf("%d–%d · %s\nVAP anual %s", tr$desde, tr$hasta, .etq_tend[tr$tendencia],
+                   fvap(tr$VAP, tr$LI, tr$LS))
+  .tooltip_bandas(p, lapply(seq_along(rellenos), function(k)
+    list(desde = limites$desde[k], hasta = limites$hasta[k], texto = texto[k])))
+}
+
+# Observaciones e intervalo de proyección para el indicador mostrado.
+graf_proyeccion <- function(r, modo) {
+  d <- r$tabla
+  h <- r$historico
+  h <- h[h$anio >= min(r$inicio, r$fin - 12), ]
+  tasa <- modo == "tasa"
+  columnas <- if (tasa) c("tasa_proyectada", "tasa_li", "tasa_ls")
+              else c("defunciones_proyectadas", "defunciones_li", "defunciones_ls")
+  y <- d[[columnas[1]]]; li <- d[[columnas[2]]]; ls <- d[[columnas[3]]]
+  titulo <- if (tasa) "Tasa por 1.000 nacidos vivos" else "Defunciones"
+  hfmt <- if (tasa) "%{y:.2f}" else "%{y:,.0f}"
+  p <- plotly::plot_ly()
+  if (nrow(d) > 1) {
+    p <- plotly::add_ribbons(p, x = d$anio, ymin = li, ymax = ls, name = "Intervalo del 95 %",
+                             fillcolor = rgba(COL$azul, .19), line = list(width = 0), hoverinfo = "skip")
   }
-  p <- estilo(p, ytitulo = ytitulo, margen = list(l = 48, r = 16, t = 30, b = 36))
-  ejex <- list()
-  q <- r$quiebres
-  if (length(q) > 0 && length(q) <= 4) {
-    tv <- sort(unique(c(min(x), q, max(x))))
-    if (all(diff(tv) >= 3)) ejex <- list(tickmode = "array", tickvals = tv)
-  }
-  plotly::layout(p, shapes = formas, annotations = notas, xaxis = ejex,
-                 legend = list(orientation = "h", x = 0, y = -0.14))
+  p <- plotly::add_trace(p, x = h$anio, y = if (tasa) h$tasa else h$def,
+                        name = "Serie observada", type = "scatter", mode = "lines+markers",
+                        line = linea(COL$pizarra, 2.4), marker = punto(COL$pizarra, 6), hovertemplate = hfmt)
+  p <- plotly::add_trace(p, x = d$anio, y = y, name = "Proyección", type = "scatter", mode = "lines+markers",
+                        line = c(linea(COL$azul, 2.5), list(dash = "dash")), marker = punto(COL$azul, 7),
+                        error_y = if (nrow(d) == 1) list(type = "data", symmetric = FALSE, array = ls - y,
+                                                         arrayminus = y - li, color = COL$azul),
+                        hovertemplate = hfmt)
+  plotly::layout(estilo(p, ytitulo = titulo, margen = list(l = 62, r = 18, t = 48, b = 36)),
+                 xaxis = list(tickformat = "d", nticks = 8),
+                 shapes = list(list(type = "line", layer = "below", x0 = r$fin + .5, x1 = r$fin + .5, y0 = 0, y1 = 1,
+                                    yref = "paper", line = list(color = COL$eje, dash = "dot"))))
 }
 
 # Línea de tiempo: una fila por método, un segmento por tramo.
@@ -52,66 +198,84 @@ graf_comparacion <- function(lista) {
   vistos <- character(0)
   for (i in seq_along(lista)) {
     tr <- lista[[i]]$tramos
+    limites <- .limites_bandas(lista[[i]])
     for (k in seq_len(nrow(tr))) {
       cl <- tr$tendencia[k]
       txt <- sprintf("<b>%s</b><br>%d–%d: %s<br>VAP %s", nombres[i], tr$desde[k], tr$hasta[k],
-                     tolower(tr$etiqueta[k]), fvap(tr$VAP[k], tr$LI[k], tr$LS[k]))
-      p <- plotly::add_trace(p, x = c(tr$desde[k] + 0.12, tr$hasta[k] - 0.12), y = rep(nombres[i], 2),
+                     tolower(.etiqueta_tramo(tr$etiqueta[k])), fvap(tr$VAP[k], tr$LI[k], tr$LS[k]))
+      p <- plotly::add_trace(p, x = c(limites$desde[k] + 0.12, limites$hasta[k] - 0.12), y = rep(nombres[i], 2),
                              type = "scatter", mode = "lines",
-                             line = list(color = COL_TENDENCIA[[cl]], width = if (.breve(cl)) 6 else 14),
+                             line = list(color = COL_TENDENCIA[[cl]], width = 14),
                              name = .etq_tend[[cl]], legendgroup = cl, showlegend = !(cl %in% vistos),
                              text = txt, hovertemplate = "%{text}<extra></extra>")
       vistos <- c(vistos, cl)
     }
   }
-  p <- estilo(p, hover = "closest", y0 = FALSE, margen = list(l = 8, r = 16, t = 8, b = 36))
+  p <- estilo(p, hover = "closest", y0 = FALSE, margen = list(l = 8, r = 16, t = 36, b = 36))
   plotly::layout(p, yaxis = list(categoryorder = "array", categoryarray = rev(nombres), showgrid = FALSE,
                                  tickfont = list(color = COL$tinta2, size = 12)),
-                 xaxis = list(showgrid = TRUE, gridcolor = COL$grilla, dtick = 5),
-                 legend = list(orientation = "h", x = 0, y = -0.12))
+                 xaxis = list(showgrid = TRUE, gridcolor = COL$grilla, dtick = 5))
 }
 
 # Gráfico SVG estático para el informe descargable (sin dependencias).
 svg_tendencia <- function(x, y, r, ancho = 760, alto = 360) {
   ml <- 46; mr <- 14; mt <- 28; mb <- 34
-  ymax <- max(y, na.rm = TRUE) * 1.08
-  sx <- function(v) ml + (v - min(x)) / (max(x) - min(x)) * (ancho - ml - mr)
+  lineas <- .lineas_tendencia(r)
+  ymax <- max(y, lineas$ajustado, na.rm = TRUE) * 1.08
+  xlim <- range(x) + c(-0.5, 0.5)
+  sx <- function(v) ml + (v - xlim[1]) / diff(xlim) * (ancho - ml - mr)
   sy <- function(v) alto - mb - v / ymax * (alto - mt - mb)
   tk <- pretty(c(0, ymax), 5); tk <- tk[tk <= ymax]
   s <- sprintf('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" width="100%%" style="max-width:%dpx;font-family:system-ui,Segoe UI,Arial,sans-serif">', ancho, alto, ancho)
+  tr <- r$tramos
+  limites <- .limites_bandas(r)
+  relleno <- .fondo_tramo(tr$tendencia)
+  s <- c(s, sprintf('<rect x="%.1f" y="%d" width="%.1f" height="%d" fill="%s"/>',
+                    sx(limites$desde), mt, sx(limites$hasta) - sx(limites$desde),
+                    alto - mt - mb, relleno))
   for (t in tk) s <- c(s, sprintf('<line x1="%d" x2="%d" y1="%.1f" y2="%.1f" stroke="#e1e0d9"/><text x="%d" y="%.1f" font-size="11" fill="#898781" text-anchor="end">%s</text>',
                                   ml, ancho - mr, sy(t), sy(t), ml - 6, sy(t) + 4, format(t, decimal.mark = ",")))
   ax <- pretty(x, 8); ax <- ax[ax >= min(x) & ax <= max(x)]
   for (a in ax) s <- c(s, sprintf('<text x="%.1f" y="%d" font-size="11" fill="#898781" text-anchor="middle">%d</text>', sx(a), alto - 12, a))
-  if (length(r$quiebres) <= 10) for (q in r$quiebres) s <- c(s, sprintf('<line x1="%.1f" x2="%.1f" y1="%d" y2="%d" stroke="#c3c2b7"/>', sx(q), sx(q), mt, alto - mb))
-  tr <- r$tramos
+  quiebres <- r$quiebres - if (isTRUE(r$ajuste_por_tramo)) 0.5 else 0
+  if (length(quiebres) && length(quiebres) <= 10)
+    s <- c(s, sprintf('<line x1="%.1f" x2="%.1f" y1="%d" y2="%d" stroke="#c3c2b7"/>',
+                      sx(quiebres), sx(quiebres), mt, alto - mb))
+  j <- which(diff(x) == 1 & is.finite(head(y, -1L)) & is.finite(tail(y, -1L)))
+  if (length(j))
+    s <- c(s, sprintf('<line x1="%.1f" x2="%.1f" y1="%.1f" y2="%.1f" stroke="%s"/>',
+                      sx(x[j]), sx(x[j + 1L]), sy(y[j]), sy(y[j + 1L]), COLOR_LINEA_OBSERVADA))
   for (k in seq_len(nrow(tr))) {
-    l <- r$lineas[r$lineas$tramo == k, ]
+    l <- lineas[lineas$tramo == k, ]
     if (is.null(l) || nrow(l) == 0) next
-    s <- c(s, sprintf('<polyline fill="none" stroke="%s" stroke-width="3" stroke-linecap="round"%s points="%s"/>',
-                      COL_TENDENCIA[[tr$tendencia[k]]], if (.breve(tr$tendencia[k])) ' stroke-dasharray="1 6"' else "",
+    s <- c(s, sprintf('<polyline fill="none" stroke="%s" stroke-width="3" stroke-linecap="round" points="%s"/>',
+                      .color_tramo(tr$tendencia[k]),
                       paste(sprintf("%.1f,%.1f", sx(l$anio), sy(l$ajustado)), collapse = " ")))
     if (nrow(tr) <= 6 && !is.na(tr$VAP[k]))
       s <- c(s, sprintf('<text x="%.1f" y="%d" font-size="11" fill="#52514e" text-anchor="middle">%s %%%s</text>',
-                        sx((tr$desde[k] + tr$hasta[k]) / 2), mt - 10, fsig(tr$VAP[k]), if (!is.na(tr$p[k]) && tr$p[k] < 0.05) "*" else ""))
+                        sx((limites$desde[k] + limites$hasta[k]) / 2), mt - 10, fsig(tr$VAP[k]), if (!is.na(tr$p[k]) && tr$p[k] < 0.05) "*" else ""))
   }
-  s <- c(s, sprintf('<circle cx="%.1f" cy="%.1f" r="3.5" fill="#0b0b0b" stroke="#fff" stroke-width="1.5"/>', sx(x), sy(y)))
+  ok <- is.finite(y)
+  s <- c(s, sprintf('<circle cx="%.1f" cy="%.1f" r="3.5" fill="#0b0b0b" stroke="#fff" stroke-width="1.5"/>', sx(x[ok]), sy(y[ok])))
   paste(c(s, "</svg>"), collapse = "\n")
 }
 
-.tabla_html <- function(d, encabezados) {
-  filas <- apply(d, 1, function(f) paste0("<tr>", paste0("<td>", f, "</td>", collapse = ""), "</tr>"))
-  paste0("<table><thead><tr>", paste0("<th>", encabezados, "</th>", collapse = ""), "</tr></thead><tbody>",
+.tabla_html <- function(d, encabezados, clases = rep("", nrow(d)), titulo = NULL) {
+  celdas <- apply(d, 1, function(f) paste0("<td>", f, "</td>", collapse = ""))
+  apertura <- ifelse(nzchar(clases), sprintf('<tr class="%s">', clases), "<tr>")
+  filas <- paste0(apertura, celdas, "</tr>")
+  paste0("<table>", if (!is.null(titulo)) paste0("<caption>", titulo, "</caption>"),
+         "<thead><tr>", paste0("<th>", encabezados, "</th>", collapse = ""), "</tr></thead><tbody>",
          paste(filas, collapse = ""), "</tbody></table>")
 }
 
-tabla_tramos_html <- function(tr, chips = TRUE) {
-  d <- data.frame(
-    periodo = sprintf("%d–%d", tr$desde, tr$hasta), anios = tr$n,
-    vap = fvap(tr$VAP, tr$LI, tr$LS), p = fp(tr$p),
-    tend = if (chips) vapply(tr$etiqueta, chip_tendencia, "") else tolower(tr$etiqueta),
-    stringsAsFactors = FALSE)
-  .tabla_html(d, c("Período", "Años", "VAP anual (IC 95 %)", "p", "Tendencia"))
+tabla_tramos_html <- function(tr, chips = TRUE, titulo = NULL) {
+  etiqueta <- if (is.null(tr$etiqueta)) tr$tendencia else tr$etiqueta
+  etiquetas <- if (chips) vapply(etiqueta, chip_tendencia, "") else
+    tolower(.etiqueta_tramo(etiqueta))
+  d <- data.frame(periodo = sprintf("%d-%d", tr$desde, tr$hasta), anios = tr$n,
+                  vap = fvap(tr$VAP, tr$LI, tr$LS), p = fp(tr$p), tend = etiquetas)
+  .tabla_html(d, c("Período", "Años", "VAP anual (IC 95 %)", "p", "Tendencia"), titulo = titulo)
 }
 
 # Informe HTML autocontenido con el resultado, la explicación del método y la comparación.
@@ -122,7 +286,7 @@ informe_html <- function(archivo, titulo, subtitulo, x, y, r, id_metodo, compara
     cd <- do.call(rbind, lapply(comparacion, resumen_metodo))
     comp <- paste0("<h2>Comparación entre métodos</h2>", .tabla_html(data.frame(
       cd$metodo, cd$quiebres, sprintf("%d–%d", cd$ultimo_desde, cd$ultimo_hasta),
-      fvap(cd$VAP, cd$LI, cd$LS), tolower(cd$tendencia)),
+      fvap(cd$VAP, cd$LI, cd$LS), tolower(.etiqueta_tramo(cd$tendencia))),
       c("Método", "Años de quiebre", "Último tramo", "VAP anual (IC 95 %)", "Tendencia")),
       "<p class='nota'>Los métodos responden preguntas distintas y usan criterios distintos para aceptar un quiebre; por eso no siempre coinciden. Ver la descripción de cada uno en la sección Metodología del observatorio.</p>")
   }
@@ -135,17 +299,17 @@ informe_html <- function(archivo, titulo, subtitulo, x, y, r, id_metodo, compara
     sprintf("<title>%s</title>", titulo),
     "<style>body{font-family:system-ui,-apple-system,'Segoe UI',Arial,sans-serif;color:#0b0b0b;max-width:820px;margin:32px auto;padding:0 16px;line-height:1.5}",
     "h1{font-size:24px;margin-bottom:4px;color:#333C4E}h2{font-size:18px;margin-top:32px;border-top:3px solid #009F2F;padding-top:16px;color:#333C4E}h3{font-size:15px;margin-top:22px}",
-    ".sub{color:#52514e;margin-top:0}table{border-collapse:collapse;width:100%;font-size:14px;margin:12px 0}th{text-align:left;color:#52514e;font-weight:600;border-bottom:1px solid #c3c2b7;padding:6px 8px}",
+    ".sub{color:#52514e;margin-top:0}table{border-collapse:collapse;width:100%;font-size:14px;margin:12px 0}caption{text-align:left;font-weight:700;padding:6px 8px}th{text-align:left;color:#52514e;font-weight:600;border-bottom:1px solid #c3c2b7;padding:6px 8px}",
     "td{border-bottom:1px solid #e1e0d9;padding:6px 8px;font-variant-numeric:tabular-nums}.nota{color:#52514e;font-size:13px}",
     ".estado{font-size:11px;font-weight:600;color:#52514e;border:1px solid #c3c2b7;border-radius:10px;padding:1px 8px;margin-left:6px;vertical-align:middle}",
     ".chip{font-size:12px}</style></head><body>",
     sprintf("<h1>%s</h1><p class='sub'>%s</p>", titulo, subtitulo),
     sprintf("<h2>Resultado: %s</h2>", r$metodo),
     svg_tendencia(x, y, r),
-    sprintf("<p class='nota'>Puntos: valores observados. Líneas: tendencia ajustada de cada tramo (azul, descenso; gris, estable; rojo, aumento). %s</p>",
-            if (id_metodo == "rachas") "El tono claro indica tramos sin significación estadística (n.s.) o breves; la línea punteada, tramos breves de 2 años."
-            else "El asterisco indica p &lt; 0,05."),
-    tabla_tramos_html(r$tramos, chips = FALSE),
+    if (isTRUE(r$ajuste_por_tramo))
+      "<p class='nota'>Los puntos unidos en gris muestran las tasas observadas. La línea de color muestra el ajuste de cada tramo. Los ajustes consecutivos se unen entre años. El asterisco indica p &lt; 0,05.</p>"
+    else "<p class='nota'>Puntos: valores observados. Líneas: tendencia ajustada de cada tramo. El asterisco indica p &lt; 0,05.</p>",
+    if (nrow(r$tramos)) tabla_tramos_html(r$tramos, chips = FALSE, titulo = "Tramos del método"),
     if (length(r$notas)) paste0("<ul class='nota'>", paste0("<li>", r$notas, "</li>", collapse = ""), "</ul>") else "",
     sprintf("<h3>Sobre este método</h3><p>%s</p><p><b>Cómo elige los quiebres.</b> %s</p><p><b>Limitaciones.</b> %s</p>", m$que, m$elige, m$limites),
     comp,

@@ -3,31 +3,31 @@
 # =============================================================================
 
 METODOS <- list(
+  recientes = list(
+    nombre = "Quiebres recientes ponderados", corto = "Quiebres recientes ponderados", estado = "Por defecto",
+    que = "Suaviza por regresión lineal local las tasas de cada ventana de 12 años. Busca cambios de pendiente en su logaritmo. El peso baja exponencialmente hacia el pasado, con un coeficiente de 0,40 por año.",
+    elige = "Recorre la serie desde el último año hacia atrás. Fija el corte si el cambio de pendiente alcanza p < 0,05 en la tasa suavizada y en la observada en ese mismo año, y la mejora ponderada supera el 2 %. Si no lo detecta, compara dos bloques de seis años. Pasa al BIC simple cuando ambos muestran la misma dirección significativa y sus intervalos se superponen. También pasa al BIC si dos ventanas consecutivas quedan sin corte o si se agotan los datos para buscar. Si no se fija un corte ponderado, un BIC local revisa las tasas observadas de las dos primeras ventanas (hasta 18 años). Fija un corte en los últimos 12 años si separa una tendencia significativa previa de un tramo con distinta clasificación. El BIC histórico se limita al período anterior a ese corte. Dentro de descensos largos, las pausas candidatas de cuatro años se incorporan si ambos cortes juntos mejoran el BIC calculado sobre las tasas observadas.",
+    fortalezas = "Las tasas lejanas al final de cada ventana quedan fuera de ese suavizado y de esa búsqueda. El BIC describe el período anterior y respeta los cortes ponderados ya fijados.",
+    limites = "La detección es exploratoria y depende de la ventana y el suavizado. La línea y la VAP de cada tramo se estiman por separado con sus tasas observadas. Los intervalos y valores p quedan condicionados a los cortes elegidos.",
+    ref = "Adaptado de Proyección de Tuberculosis Notificada, appProyeccion_v3, modo TASA, secciones 4–6 del documento metodológico."),
   baiperron = list(
-    nombre = "Bai–Perron + VAP por período", corto = "Bai–Perron (manuscrito)", estado = "Por defecto",
+    nombre = "Bai–Perron + VAP por período", corto = "Bai–Perron", estado = "Alternativa",
     que = "Busca los años en los que cambia la relación entre el logaritmo de la tasa y el tiempo, admitiendo que cambien a la vez el nivel y la pendiente (tramos separados, no necesariamente unidos). Después calcula la variación anual porcentual (VAP) de cada período con una regresión log-lineal; los períodos contiguos comparten el año de quiebre.",
     elige = "Partición óptima global (programación dinámica) y número de quiebres por BIC. Parámetro: mínimo de años por tramo (h = 5 para 1980–2024; h = 4 para 2005–2024).",
     fortalezas = "Encuentra la mejor partición posible para cada número de quiebres; admite saltos de nivel; es reproducible con software libre (paquete strucchange de R).",
     limites = "Sin ponderar por el número de defunciones. El BIC puede aceptar un quiebre apoyado en pocos años recientes. Los IC de cada período no incorporan la incertidumbre sobre la ubicación del quiebre.",
     ref = "Bai J, Perron P. J Appl Econom. 2003;18:1–22. Zeileis A, et al. J Stat Softw. 2002;7(2)."),
-  rachas = list(
-    nombre = "Segmentación por rachas de signo", corto = "Rachas de signo (Bossio, 2026)", estado = "Nuevo",
-    que = "Repite una misma pregunta desde el último año hacia atrás: ¿qué está pasando ahora?, ¿es lo mismo que el año anterior?, ¿y que el anterior? Compara cada valor con el del año previo y agrupa los cambios consecutivos del mismo signo en rachas: dos o más bajas seguidas forman un período de descenso; dos o más subas, uno de aumento; un cambio aislado, un tramo breve de 2 años. Si los cambios más recientes alternan subas y bajas, el período actual es «estable». Cada serie se segmenta con sus propios cortes y los tramos no se fusionan: esa decisión queda para después, según la pregunta que se quiera responder.",
-    elige = "No hay un modelo que fije cuántos tramos hay: los cortes surgen del signo de los cambios año a año. El ritmo de los tramos de 3 años o más es la VAP de una regresión log-lineal (prueba t); el de los tramos de 2 años, el cambio porcentual entre los dos años, con la prueba z de diferencia de proporciones calculada con las defunciones y los nacidos vivos. Siete categorías: descenso y aumento (p < 0,05), descenso n.s. y aumento n.s. (una misma dirección sostenida, sin significación estadística), descenso breve y aumento breve (2 años) y estable (la tasa alterna).",
-    fortalezas = "Orientado al presente: fija primero el comportamiento actual, sin diluirlo en la tendencia histórica. Transparente y reproducible: no depende de parámetros ni de un criterio global como el BIC. Deja a la vista todas las reversiones, incluso las de un año, y distingue «estable» (la tasa sube y baja) de «sin significación» (se mueve en una dirección, sin evidencia suficiente).",
-    limites = "La dirección de cada tramo depende del signo del cambio y no de su tamaño: en series con pocas defunciones (jurisdicciones chicas, componente posneonatal) el azar genera muchos tramos breves. Produce muchos tramos (19 en la TMI nacional 1980–2024). Los valores p acompañan la descripción: se calculan sobre tramos definidos con los mismos datos y sin corrección por comparaciones múltiples, por lo que son orientativos.",
-    ref = "Bossio JC. Análisis de tendencia de series temporales: la pregunta recursiva y la segmentación por rachas de signo. Documento metodológico, noviembre de 2026."),
   jp_perm = list(
-    nombre = "Joinpoint + test de permutaciones", corto = "Joinpoint + permutaciones (Bossio et al. 2020)", estado = "Antecedente",
-    que = "Ajusta una línea quebrada continua al logaritmo de la tasa: los tramos están unidos en los puntos de quiebre. Es el procedimiento del artículo de 2020 (programa Joinpoint del NCI para ubicar los quiebres y, en un segundo paso, regresión log-lineal por período para la VAP).",
+    nombre = "Regresión segmentada continua con prueba de permutaciones", corto = "Segmentada por permutaciones", estado = "Antecedente",
+    que = "Ajusta una regresión al logaritmo de la tasa con tramos unidos en los puntos de quiebre (joinpoint regression). El artículo de Bossio y colaboradores de 2020 utilizó el programa del NCI para localizar los quiebres y calculó la variación anual mediante una regresión para cada período.",
     elige = "Búsqueda en grilla de la ubicación y test de permutaciones secuencial (Monte Carlo) para el número de quiebres: empieza comparando 0 contra el máximo y avanza, con corrección de Bonferroni.",
     fortalezas = "Estándar en epidemiología; controla el error global de aceptar quiebres de más; permite comparar con la serie 1980–2017 ya publicada.",
-    limites = "Conservador: exige más evidencia para aceptar un quiebre reciente. El resultado depende del máximo de quiebres permitido (por la corrección) y del mínimo de años por tramo. Esta versión es una implementación propia: para publicar, usar el programa del NCI.",
+    limites = "El resultado depende del máximo de quiebres y del mínimo de años por tramo. La implementación en R puede dar resultados distintos de los del software del NCI.",
     ref = "Kim HJ, Fay MP, Feuer EJ, Midthune DN. Stat Med. 2000;19:335–51. Bossio JC, et al. Rev Panam Salud Publica. 2020;44:e127."),
   jp_bic = list(
-    nombre = "Joinpoint + BIC", corto = "Joinpoint + BIC", estado = "Alternativa",
-    que = "El mismo modelo continuo de Joinpoint, pero el número de quiebres se elige con el criterio de información bayesiano (BIC).",
-    elige = "Se ajustan los modelos con 0, 1, 2… quiebres y se elige el de menor BIC. Dos variantes: la del programa Joinpoint (penaliza pendiente y ubicación de cada quiebre) y una más permisiva que no cuenta la ubicación.",
+    nombre = "Regresión segmentada continua con selección por BIC", corto = "Segmentada por BIC", estado = "Alternativa",
+    que = "Ajusta una regresión al logaritmo de la tasa con tramos unidos. Selecciona el número de quiebres con el criterio de información bayesiano (BIC).",
+    elige = "Se elige el modelo de menor BIC. La penalización por quiebre puede incluir la pendiente y la ubicación, o solo la pendiente (BIC simple).",
     fortalezas = "Rápido y sin simulación; más sensible a cambios recientes que el test de permutaciones.",
     limites = "Acepta quiebres con menos evidencia; no controla el error global. Con ponderación por defunciones el quiebre reciente puede desaparecer.",
     ref = "Kim HJ, Yu B, Feuer EJ. Stat Sin. 2009;19:597–609. Joinpoint Regression Program, NCI."),
@@ -52,10 +52,100 @@ METODOS <- list(
 
 OPCIONES_METODO <- stats::setNames(names(METODOS), vapply(METODOS, function(m) m$corto, ""))
 
+GUIAS_TENDENCIA <- list(
+  recientes = c("¿La mortalidad siguió bajando al mismo ritmo?",
+    "Un punto de quiebre marca un cambio de ritmo. Por ejemplo, la tasa puede seguir bajando, pero más despacio. El método da más peso a los últimos años al buscar cambios recientes y compara si dos tramos describen los datos mejor que uno. Eso ayuda a decidir desde cuándo conviene seguir más de cerca la evolución."),
+  jp_bic = c("¿Cuántos cambios de ritmo ayudan a describir la serie?",
+    "El método compara distintas formas de dividir la serie en tramos. El criterio BIC favorece una explicación sencilla y solo incorpora otro quiebre si mejora lo suficiente el ajuste. Así podés ver cuándo se aceleró o se frenó un descenso."),
+  jp_perm = c("¿Hay evidencia para agregar otro cambio de ritmo?",
+    "El método compara ajustes con distinto número de tramos. Para decidir si agrega un quiebre, usa simulaciones que muestran cuánta mejora podría aparecer por azar. La tabla resume cómo varió la tasa por año en cada tramo seleccionado."),
+  baiperron = c("¿En qué años cambió el nivel o el ritmo de la mortalidad?",
+    "Este método compara divisiones de la serie y permite tanto un salto en la tasa como un cambio en su ritmo de aumento o descenso. Esto ayuda a ubicar períodos que conviene examinar con más detalle. Para explicar las causas de un cambio hacen falta otros datos."),
+  its = c("¿Qué cambió a partir de un año de interés?",
+    "Elegí un año por un motivo concreto, por ejemplo el comienzo de la pandemia. El análisis compara el nivel y el ritmo de la tasa antes y después del corte. Atribuir el cambio a ese acontecimiento requiere evidencia adicional."),
+  manual = c("¿Cómo evolucionó la tasa en los períodos que elegiste?",
+    "Vos fijás los años de corte y el modelo estima cuánto subió o bajó la tasa por año en cada tramo. Esto permite, por ejemplo, comparar provincias usando los mismos períodos."),
+  lineal = c("¿A qué ritmo cambió la mortalidad en todo el período?",
+    "Una sola línea resume el cambio porcentual anual de la tasa entre los años elegidos. Es útil para una mirada de conjunto, aunque un descenso rápido al principio y otro más lento al final pueden quedar resumidos en una misma cifra.")
+)
+
+MEDIDAS_DESIGUALDAD <- c("Gini entre jurisdicciones" = "gini", "Concentración según NBI censal" = "nbi",
+                          "Concentración según educación materna" = "educacion")
+
+AYUDA_TASA_REFERENCIA <- c(
+  "La tasa de referencia es un valor de la tasa que, según el análisis estadístico de la serie, representa bien la situación actual de cada jurisdicción. Puede coincidir con el último año registrado o resumir un período reciente, cuando la tasa no cambió de manera significativa.",
+  "Para obtenerla, Provincias usa el último tramo que identifica el método «Quiebres recientes ponderados» de Tendencias para cada jurisdicción e indicador, con toda la serie disponible. Si el método no encuentra quiebres, el tramo abarca toda la serie.",
+  "Si se detecta un aumento o un descenso, se conserva ese ritmo de cambio y se estima la tasa del último año con las defunciones y los nacimientos del tramo. Si el cambio no es significativo, se calcula una sola tasa para el tramo sumando todas sus defunciones y todos sus nacidos vivos. El resultado se expresa por 1.000 nacidos vivos.",
+  "La tasa registrada usa solo los datos del último año. Para reproducir el período de referencia en Tendencias, elegí el método indicado y la serie completa."
+)
+
+AYUDA_GRAFICOS <- list(
+  a_serie = c("Qué muestra la evolución nacional",
+    "El selector permite ver las tasas de mortalidad, las defunciones registradas o los nacidos vivos. El período se puede acotar con el deslizador."),
+  c_serie = c("Cómo comparar las causas",
+    "Con «Apilado», la altura total es la tasa de mortalidad infantil (o el total de defunciones) y el grosor de cada franja es lo que aporta cada grupo de causas. Si una franja se angosta, esa causa contribuyó a la baja.",
+    "Con «% de las defunciones» se ve cómo cambió el peso de cada grupo. Con «Líneas», cada grupo se dibuja por separado; la escala logarítmica ayuda a ver los grupos con tasas bajas.",
+    "La tasa por 1.000 nacidos vivos facilita la comparación entre años con distinta cantidad de nacimientos."),
+  o_graf = c("Qué son las defunciones esperadas",
+    "Los puntos muestran las defunciones registradas. La línea estima cuántas se habrían registrado si desde 2020 hubiera continuado la tendencia de 2005–2019, con los nacimientos que hubo cada año.",
+    "La franja muestra el intervalo de predicción del 95 %. La comparación describe cuánto se apartaron los registros de ese escenario."),
+  p_ref = c("Qué es la tasa de referencia", AYUDA_TASA_REFERENCIA),
+  ini_mapa = c("Cómo leer el mapa",
+    "Un color más oscuro indica una tasa más alta. Es la tasa registrada en el último año con datos: defunciones de menores de un año por cada 1.000 nacidos vivos de ese año. Al pasar por el mapa podés ver las defunciones y los nacimientos de cada jurisdicción.",
+    "En las provincias con pocos nacimientos, la tasa de un solo año puede variar mucho por azar. En Provincias podés ver también la tasa de referencia, que representa mejor la situación actual, y la evolución de cada jurisdicción."),
+  p_mapa = c("Cómo leer el mapa de tasas",
+    "Un color más oscuro indica una tasa más alta. La ficha del mapa muestra el período de ajuste de cada jurisdicción. La ayuda junto a «Usar tasa de referencia» explica cómo se elige ese período.",
+    "Para comparar las tasas registradas, destildá la tasa de referencia y elegí un año. La opción de tres años suma las defunciones y los nacidos vivos del período antes de calcular la tasa. Seleccioná una jurisdicción en el mapa para agregarla al gráfico de evolución."),
+  p_rank = c("Cómo leer el ranking provincial",
+    "Las barras muestran las tasas por jurisdicción según la opción del mapa. La línea Argentina marca la tasa nacional registrada para el mismo indicador y período. Cuando las barras muestran tasas de referencia, la línea usa la tasa nacional registrada en el año de referencia."),
+  p_serie = c("Cómo comparar la evolución provincial",
+    "Cada línea muestra las tasas anuales de una jurisdicción o del país. En jurisdicciones con pocos nacimientos, unas pocas defunciones pueden cambiar mucho la tasa de un año a otro."),
+  sa_graf = c("Qué es la tasa de referencia", AYUDA_TASA_REFERENCIA,
+    "Las barras muestran la tasa de referencia y los rombos la registrada. La tabla indica el período de ajuste y el intervalo de confianza del 95 % de la estimación."),
+  t_graf = c("Cómo leer los tramos de tendencia",
+    "Los puntos muestran las tasas registradas. La línea ámbar identifica los tramos sin cambio estadísticamente significativo. Las marcas verticales señalan los quiebres y podés elegir cómo sombrear el fondo.",
+    "El fondo y las líneas continuas corresponden a los tramos del método. En Quiebres recientes ponderados cada tasa positiva pertenece a un solo tramo, con ambos extremos incluidos. El año del quiebre es el primero del tramo nuevo y la marca vertical se dibuja entre ese año y el anterior. Pasá el cursor sobre un punto para ver su tramo."),
+  t_comp = c("Qué se compara entre métodos",
+    "Cada fila aplica un método a la misma serie. Las separaciones señalan los años de quiebre y los colores indican la dirección de la tendencia de cada tramo."),
+  t_mapa = c("Qué muestra el mapa de tendencias por provincia",
+    "El color indica la tendencia del último tramo detectado por Quiebres recientes ponderados. El inicio puede variar entre jurisdicciones. La tabla y el cursor muestran el período, la variación anual y su intervalo de confianza."),
+  pr_graf = c("Cómo leer la proyección",
+    "La línea continua muestra los registros. La línea discontinua y los puntos azules muestran los valores proyectados con el modelo y el supuesto de nacimientos elegido.",
+    "La franja, o la barra vertical si se proyecta un solo año, muestra el intervalo del 95 %. En el modelo de conteos el intervalo se refiere a la media estimada."),
+  d_brecha = c("Qué muestra la brecha entre provincias",
+    "La franja va de la tasa provincial más baja a la más alta de cada año y la línea muestra la tasa del total del país. Las jurisdicciones de los extremos pueden cambiar de un año a otro.",
+    "Con tasas trienales, cada año se suman las defunciones y los nacidos vivos de ese año y de los dos anteriores. Así pesa menos el azar en las provincias con pocos nacimientos."),
+  d_razon = c("Cómo se calcula la diferencia entre las tasas extremas",
+    "Muestra cuánto más alta es la tasa provincial más alta que la más baja del mismo año, en porcentaje. Un 100 % indica que la mayor tasa duplica a la menor. Si el porcentaje baja, las provincias de los extremos se acercan."),
+  d_nbi = c("Cómo leer la relación con la pobreza estructural",
+    "Cada punto es una jurisdicción. El eje horizontal muestra el porcentaje de población con necesidades básicas insatisfechas (NBI) del censo elegido y el vertical, la tasa de referencia, que representa la situación actual. El tamaño del punto es proporcional a los nacidos vivos.",
+    "El color indica el cuartil de NBI de cada provincia según el mismo censo, como en el gráfico de cuartiles y en la lista de provincias. Por defecto se usa el censo 2022, el más cercano a la situación actual; con el selector se puede ver el censo 2010.",
+    "La recta resume la relación con una regresión ponderada por nacidos vivos. La correlación indica cuán alineados están los puntos: 0 es ninguna relación y 1, una relación lineal perfecta. Describe una asociación entre provincias, no un efecto causal."),
+  d_indices = c("Cómo leer los indicadores de desigualdad",
+    "Un Gini más alto indica mayor desigualdad de tasas entre jurisdicciones. Para NBI o educación materna, un índice de concentración positivo indica mayor mortalidad en jurisdicciones con más privaciones."),
+  q_graf = c("Qué son los cuartiles de NBI",
+    "Las jurisdicciones se agrupan por su porcentaje de población con necesidades básicas insatisfechas en el censo elegido (2022 por defecto, o 2010), seis en cada cuartil. La clasificación se mantiene fija para toda la serie 2005–2024. C1 reúne las de menor NBI y C4 las de mayor NBI."),
+  i_serie = c("Cómo comparar los países",
+    "Las líneas de color muestran los países seleccionados y las grises, el resto. El grupo interinstitucional de las Naciones Unidas (UN IGME) estima las tasas con una metodología común para facilitar las comparaciones."),
+  i_rank = c("Qué muestra el ranking de países",
+    "Las barras muestran las tasas estimadas por UN IGME para el año elegido. La Argentina está resaltada para facilitar su ubicación.")
+)
+
+AYUDA_ESCALA <- "Con la escala logarítmica, una misma variación porcentual ocupa la misma altura en cualquier parte del gráfico: bajar de 30 a 15 se ve igual que bajar de 10 a 5. Sirve para comparar ritmos de cambio entre series de distinto nivel. Los valores iguales a cero no se pueden mostrar en esta escala."
+for (k in c("a_serie", "c_serie", "p_serie", "t_graf", "d_brecha", "q_graf", "i_serie")) {
+  AYUDA_GRAFICOS[[k]] <- c(AYUDA_GRAFICOS[[k]], AYUDA_ESCALA)
+}
+
 BASES <- list(
+  indices = list(archivo = "indices_desigualdad.csv", titulo = "Gini e índices de concentración de mortalidad infantil",
+                 desc = "Gini anual (1980–2024) e índices de concentración por NBI censal y por educación materna (2001–2024), por componente de edad.",
+                 fuente = "Elaboración propia con estadísticas vitales de DEIS y censos del INDEC."),
   tmi = list(archivo = "tmi_jurisdicciones_1980_2024.csv", titulo = "Mortalidad infantil, neonatal y posneonatal por jurisdicción, 1980–2024",
              desc = "Nacidos vivos, defunciones y tasas por 1.000 nacidos vivos, según jurisdicción de residencia de la madre. Total país y 24 jurisdicciones.",
              fuente = "DEIS, Ministerio de Salud de la Nación. Estadísticas vitales."),
+  situacion_actual = list(archivo = "situacion_actual_jurisdicciones.csv", titulo = "Tasas de referencia y registradas por jurisdicción, 2024",
+                         desc = "Tasas por 1.000 nacidos vivos, por componente de edad, para las 23 provincias y CABA. Incluye el intervalo de confianza de la tasa de referencia, el período y el tipo de ajuste.",
+                         fuente = "Observatorio de Mortalidad Infantil. Estadísticas vitales de la DEIS y último tramo del método principal de Tendencias."),
   causas = list(archivo = "causas_2005_2024.csv", titulo = "Defunciones infantiles por grupo de causas, 2005–2024",
                 desc = "Defunciones de menores de un año por grupo de causas (CIE-10) y tasa específica por 1.000 nacidos vivos. Total país y jurisdicciones.",
                 fuente = "DEIS. Datos abiertos de defunciones y nacidos vivos."),
@@ -63,13 +153,13 @@ BASES <- list(
                        desc = "Porcentaje de nacidos vivos de madres menores de 20 años, con bajo nivel de instrucción, con bajo peso al nacer y pretérmino; porcentaje de población con NBI (interpolado entre censos).",
                        fuente = "DEIS (nacidos vivos) e INDEC (censos)."),
   desigualdad = list(archivo = "desigualdad_2005_2024.csv", titulo = "Indicadores de desigualdad entre provincias, 2005–2024",
-                     desc = "Índice de Gini de la TMI y sus componentes, provincias con la tasa más alta y más baja, y razón entre ambas.",
+                     desc = "Indicadores históricos, incluidas las tasas extremas y su razón. El Gini de este archivo usa una curva de Lorenz suavizada.",
                      fuente = "Elaboración propia a partir de DEIS."),
   cuartiles = list(archivo = "cuartiles_nbi_2005_2024.csv", titulo = "Mortalidad infantil por cuartil de NBI, 2005–2024",
-                   desc = "Tasas de las provincias agrupadas en cuartiles según el porcentaje de población con necesidades básicas insatisfechas (censo 2010). C1 = menor NBI.",
+                   desc = "Tasas de las provincias agrupadas en cuartiles según el porcentaje de población con necesidades básicas insatisfechas. La columna censo indica con qué censo se armaron los cuartiles (2022 o 2010). C1 = menor NBI.",
                    fuente = "Elaboración propia a partir de DEIS e INDEC."),
   oe = list(archivo = "observadas_esperadas_2020_2024.csv", titulo = "Defunciones observadas y esperadas, 2020–2024",
-            desc = "Defunciones esperadas si hubiera continuado la tendencia 2005–2019, con intervalo de predicción del 95 %.",
+            desc = "Comparación anual y acumulada desde el comienzo de la pandemia. Los valores esperados prolongan la tendencia 2005–2019 con los nacimientos registrados.",
             fuente = "Elaboración propia a partir de DEIS."),
   igme = list(archivo = "igme_americas_2000_2024.csv", titulo = "Mortalidad infantil y neonatal en países de América, 2000–2024",
               desc = "Estimaciones comparables entre países del Grupo Interinstitucional de las Naciones Unidas (UN IGME). No coinciden exactamente con las cifras oficiales de cada país.",

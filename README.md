@@ -9,17 +9,18 @@ Retoma el *Observatorio de mortalidad infantil en Argentina* de la Cátedra de E
 Salud Pública de la Facultad de Bioquímica y Ciencias Biológicas (FBCB-UNL), en coordinación
 con el Instituto Nacional de Enfermedades Respiratorias «Dr. Emilio Coni» (ANLIS).
 
-Versión 0.5 (noviembre de 2026).
+Versión 0.8 (noviembre de 2026).
 
 ## Secciones
 
 | Sección | Contenido |
 |---|---|
 | Inicio | Cifras clave y qué es la mortalidad infantil |
-| Argentina | Evolución 1980–2024, causas de defunción, defunciones observadas y esperadas desde 2020 |
-| Provincias | Mapa, ranking, evolución por jurisdicción y tabla |
-| Tendencias | Puntos de quiebre y variación anual porcentual con varios métodos, comparación, situación actual por jurisdicción e informe descargable |
-| Desigualdad | Brecha entre provincias, índice de Gini y cuartiles de NBI |
+| Argentina | Evolución 1980–2024 y causas de defunción. La comparación de defunciones observadas y esperadas está en desarrollo. |
+| Provincias | Mapa y ranking con tasas de referencia por defecto y tasas registradas por año o trienio, evolución y comparación de ambas tasas |
+| Tendencias | Puntos de quiebre y variación anual porcentual con varios métodos, comparación, tendencias por provincia e informe descargable |
+| Proyección | Escenarios de tasas y defunciones por jurisdicción, con un supuesto de nacimientos y descarga |
+| Desigualdad | Brecha provincial, Gini anual, concentración por NBI censal y educación materna, y cuartiles de NBI |
 | Países | Argentina y otros 26 países de América (UN IGME) |
 | Datos | Descarga de todas las bases (CSV y Excel) |
 | Metodología | Fuentes, definiciones, métodos y limitaciones |
@@ -28,10 +29,10 @@ Versión 0.5 (noviembre de 2026).
 ## Cómo ejecutarlo
 
 Requiere R ≥ 4.1 y los paquetes `shiny`, `bslib`, `plotly`, `DT`, `strucchange`,
-`jsonlite` y `writexl`.
+`jsonlite`, `writexl`, `KernSmooth`, `forecast` y `MASS`.
 
 ```r
-install.packages(c("shiny", "bslib", "plotly", "DT", "strucchange", "jsonlite", "writexl"))
+install.packages(c("shiny", "bslib", "plotly", "DT", "strucchange", "jsonlite", "writexl", "KernSmooth", "forecast", "MASS"))
 shiny::runApp(".")   # desde la carpeta del repositorio
 ```
 
@@ -55,6 +56,8 @@ Para publicarla en Shiny Server, copiar la carpeta completa a
 | `data/` | Bases que usa la aplicación (CSV) y polígonos de las provincias |
 | `fuentes/` | Archivos de origen de cada base |
 | `preparar_datos.R` | Construye `data/` a partir de `fuentes/` |
+| `R/situacion_actual.R` | Calcula las referencias con el último tramo del método principal de Tendencias |
+| `importar_situacion_actual.R` | Importa las salidas del procedimiento original de Bossio a `fuentes/` como antecedente para comparación |
 
 ## Datos y fuentes
 
@@ -70,22 +73,128 @@ Todos los datos son públicos, agregados y anónimos.
 Para actualizar los datos, reemplazar los archivos de `fuentes/` y ejecutar
 `Rscript preparar_datos.R`.
 
+## Situación actual por jurisdicción
+
+**Provincias → Mapa y evolución** abre con la tasa de referencia para cada jurisdicción
+e indicador. El mapa y la tabla muestran el período que seleccionó el procedimiento.
+Al destildar esa opción se pueden consultar las tasas registradas por año o agrupar
+los tres años que terminan en el año elegido.
+
+**Provincias → Situación actual** compara la tasa registrada con la tasa de referencia para
+2024 en las 23 provincias y CABA, para los componentes infantil, neonatal y posneonatal.
+La referencia usa la serie completa publicada y el último tramo de
+`m_quiebres_recientes()`, el mismo ajuste que muestra Tendencias por defecto.
+Para cada componente se usan exclusivamente los conteos y nacimientos del tramo.
+Con aumento o descenso significativo se conserva la VAP del tramo. Para
+`t = año − año_final`, la exposición efectiva es
+`(nacidos_vivos / 1000) × (1 + VAP / 100)^t`. La suma de defunciones dividida
+por la suma de exposiciones efectivas estima la tasa final. Con cambio no
+significativo se aplica VAP cero y se obtiene la tasa conjunta del tramo.
+La descarga incluye la clasificación del tramo, la VAP aplicada y la dispersión
+de Pearson (un parámetro libre, el nivel). Con dispersión ≤1 se usa el IC exacto
+de Poisson. Con sobredispersión se usa un IC cuasi-Poisson en escala logarítmica
+con cuantil t y n−1 grados de libertad. Los intervalos son condicionales al
+período y al ritmo elegidos y no incorporan la incertidumbre de esa selección.
+La tasa registrada se calcula directamente con los conteos del año final.
+Para regenerar la tabla publicada en `data/`, ejecutar desde la carpeta de la app:
+
+```text
+Rscript preparar_datos.R
+```
+
+El CSV homónimo en `fuentes/` conserva el resultado histórico del procedimiento de
+Juan Carlos Bossio, cuya búsqueda partía de cinco años y ampliaba la ventana según
+la significación de la pendiente. La preparación actual calcula las referencias
+desde la serie DEIS, con independencia de ese archivo histórico.
+
 ## Métodos de tendencia
 
 | Método | Estado | Función |
 |---|---|---|
-| Bai–Perron + variación anual porcentual por período | Por defecto | `m_baiperron()` |
-| Segmentación por rachas de signo | Nuevo (Bossio, 2026) | `m_rachas()` |
-| Joinpoint + test de permutaciones | Antecedente (Bossio et al., 2020) | `m_joinpoint(seleccion = "permutaciones")` |
-| Joinpoint + BIC | Alternativa | `m_joinpoint(seleccion = "bic_nci" / "bic_simple")` |
+| Quiebres recientes ponderados | Por defecto | `m_quiebres_recientes()` |
+| Bai–Perron + variación anual porcentual por período | Alternativa | `m_baiperron()` |
+| Regresión segmentada con prueba de permutaciones | Antecedente (Bossio et al., 2020) | `m_joinpoint(seleccion = "permutaciones")` |
+| Regresión segmentada con BIC en tasas observadas | Alternativa | `m_joinpoint(seleccion = "bic_nci" / "bic_simple")` |
 | Serie temporal interrumpida | Alternativa | `m_its()` |
 | Períodos a elección / un solo período | Herramientas | `m_manual()`, `m_loglineal()` |
 
-La segmentación por rachas de signo es el método nuevo desarrollado por el equipo: recorre
-la serie desde el último año hacia atrás y forma los tramos con el signo de cada cambio
-anual. El test de permutaciones de Joinpoint es una implementación
-propia; para publicaciones se recomienda verificar con el programa del National Cancer
-Institute.
+El método principal adapta el modo de tasas de `appProyeccion_v3` (documento
+*Proyección de Tuberculosis Notificada*, secciones 4–6). Recorre la serie hacia atrás
+con ventanas de 12 años, suavizadas por separado. Los pesos decrecen exponencialmente
+hacia el pasado (coeficiente 0,40 por año). Un corte exige una reducción superior
+al 2 % del error ponderado y `p < 0,05` en el contraste de cambio de pendiente sobre
+las tasas suavizadas y sobre las observadas en ese mismo año. Los cortes ponderados
+requieren al menos tres observaciones de cada lado.
+
+Con un corte, la búsqueda se reinicia justo antes de él. Si no se acepta un corte,
+se comparan las dos mitades disjuntas de la ventana. Se pasa al BIC simple cuando
+las dos muestran una misma dirección significativa y sus IC del 95 % se superponen.
+El BIC examina el período hasta el último año de esa ventana. Sin esa coincidencia,
+la ventana retrocede seis años. Si dos ventanas seguidas quedan sin corte o faltan
+datos para seguir buscando, el BIC examina el período anterior al corte ponderado
+más antiguo, o toda la serie si no hubo cortes ponderados. En el ajuste histórico
+se consideran hasta dos quiebres y al menos tres observaciones por tramo.
+
+Si la búsqueda ponderada no fija un corte, se evalúa el período cubierto por
+las dos primeras ventanas (hasta 18 años) con BIC sobre el logaritmo de las tasas
+observadas. Se comparan un modelo sin cortes y uno de un corte con al menos
+cuatro observaciones por lado. El corte debe caer en la primera ventana y
+separar una tendencia significativa previa de un tramo final con distinta
+clasificación. Si se acepta, el BIC histórico se aplica hasta el año anterior a
+ese corte.
+
+Dentro de cada descenso significativo de al menos diez tasas se revisan ventanas
+de cuatro años consecutivos, dejando al menos tres observaciones a cada lado y
+entre ventanas seleccionadas. El recorrido entre la tasa mínima y la máxima,
+como porcentaje de la máxima, debe ser como máximo la mitad de la caída
+estimada en tres años según el ajuste inicial. La ventana debe tener una
+clasificación distinta de la del descenso inicial. Se prueban primero las ventanas
+de menor recorrido. Se incorporan los dos cortes de una pausa solo si reducen el
+BIC de las regresiones log-lineales separadas sobre las tasas observadas del
+descenso que se está revisando. El BIC cuenta dos coeficientes de regresión y la
+ubicación por cada corte nuevo.
+
+El último quiebre marca el comienzo del tramo que se muestra en **Tendencia por
+provincia**. La línea, la VAP y su intervalo se estiman por separado mediante
+regresión log-lineal con las tasas observadas positivas de cada tramo. Cada año
+se asigna a un solo tramo. El año de corte se incluye como primera observación del
+tramo nuevo. En el gráfico, la marca del quiebre se dibuja entre el último año de
+un tramo y el primero del siguiente. Al pasar el cursor sobre un dato se indica
+el tramo que lo incluye. Los intervalos y valores p son exploratorios y dependen
+de los cortes elegidos.
+
+El mapa colorea cada jurisdicción según la tendencia de su último tramo
+detectado para el indicador y rango seleccionados. La tabla provincial, el
+cursor del mapa y la descarga informan su período, VAP e intervalo. La duración
+del último tramo surge de los quiebres de cada serie. La tasa de referencia y
+la proyección también usan el último tramo detectado para su ajuste.
+
+## Comparación histórica y proyección
+
+La comparación se muestra como «En desarrollo». `PUBLICAR_OBSERVADAS_ESPERADAS` en
+`app.R` habilita el gráfico, la tabla y la base descargable cuando se publique.
+
+La comparación de defunciones se fijó desde 2020 por el inicio de la pandemia en
+Argentina. Las esperadas se obtienen al prolongar la referencia 2005–2019 con
+los nacidos vivos registrados. La fila final es el total acumulado del período.
+
+**Proyección** usa el último tramo del período de ajuste y el algoritmo de
+`appProyeccion_v3`. Con 20 defunciones o más en todos los años, usa suavizado
+exponencial simple u Holt, con amortiguación cuando hay datos suficientes. Si algún año tiene menos de 20, ajusta
+binomial negativa o Poisson con nacimientos como exposición. Por defecto los
+nacidos vivos se mantienen constantes a partir del último dato seleccionado.
+Los intervalos del modo de tasas proceden del modelo sobre la tasa suavizada.
+En el modo de conteos son intervalos orientativos de la media. La descarga
+incluye el modelo, el tramo de ajuste y el supuesto de nacimientos.
+
+## Desigualdad
+
+La pestaña permite elegir el componente infantil, neonatal o posneonatal.
+El Gini ponderado por nacidos vivos cubre 1980–2024. El índice de concentración
+por NBI usa los cinco censos de 1980 a 2022. El de educación materna usa
+secundaria incompleta en 2001–2024 e incluye primaria incompleta como sensibilidad.
+Un valor positivo indica mayor mortalidad en las jurisdicciones más desfavorecidas.
+Los datos se pueden descargar para el indicador y la medida seleccionados.
 
 ## Trabajos relacionados
 
