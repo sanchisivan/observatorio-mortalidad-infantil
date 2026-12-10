@@ -41,7 +41,7 @@ proyectar_mortalidad <- function(anio, def, nv, horizonte, cambio_nv) {
     tipo_intervalo <- "Intervalo orientativo del 95 % para la media"
     regla <- "Hubo al menos un año con menos de 20 defunciones. En este caso se estima el número medio de defunciones a partir de la tendencia del último tramo y de los nacimientos supuestos. La franja refleja la incertidumbre sobre ese promedio, calculada con la serie completa."
   } else {
-    r <- m_quiebres_recientes(anio, d$tasa)
+    r <- m_quiebres_recientes(anio, d$tasa, def = d$def)
     tr <- tail(r$tramos, 1L)
     inicio <- tr$desde
     ultimo <- d[d$anio >= inicio, ]

@@ -12,7 +12,7 @@ referencias_provinciales <- function(serie) {
     stopifnot(tail(s$anio, 1) == fin, all(diff(s$anio) == 1),
               all(is.finite(s$nacidos_vivos) & s$nacidos_vivos > 0),
               all(is.finite(muertes) & muertes >= 0))
-    tr <- tail(m_quiebres_recientes(s$anio, s[[indicador]])$tramos, 1)
+    tr <- tail(m_quiebres_recientes(s$anio, s[[indicador]], def = muertes)$tramos, 1)
     final <- nrow(s)
     categoria <- if (all(muertes > 0)) 1L else if (!any(muertes > 0)) 4L else
       if (any(tail(muertes, 3) > 0)) 2L else 3L

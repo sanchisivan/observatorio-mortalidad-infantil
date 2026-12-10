@@ -65,7 +65,8 @@ reporte_datos <- function(cod, tmi, situacion, causas, cuart, cuart_prov = NULL,
   lugar <- if (cod == "00") "la Argentina" else nombre
   ult <- max(s$anio)
   u <- s[s$anio == ult, ]; u0 <- s[s$anio == ult - 1, ]; p0 <- s[s$anio == min(s$anio), ]
-  tend <- lapply(c(TMI = "TMI", TMN = "TMN", TMPN = "TMPN"), function(k) m_quiebres_recientes(s$anio, s[[k]]))
+  col_def <- c(TMI = "def_infantiles", TMN = "def_neonatales", TMPN = "def_posneonatales")
+  tend <- lapply(c(TMI = "TMI", TMN = "TMN", TMPN = "TMPN"), function(k) m_quiebres_recientes(s$anio, s[[k]], def = s[[col_def[[k]]]]))
   rk <- situacion[situacion$indicador == "TMI" & situacion$anio == max(situacion$anio) & is.finite(situacion$tasa_referencia), ]
   rk <- rk[order(-rk$tasa_referencia), ]
   ref <- if (cod == "00") NULL else situacion[situacion$cod == cod & situacion$anio == max(situacion$anio), ]

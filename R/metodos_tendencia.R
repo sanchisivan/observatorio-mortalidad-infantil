@@ -340,7 +340,7 @@ m_joinpoint <- function(x, y, max_jp = 3, min_seg = 4,
   corte
 }
 
-.seleccionar_quiebres_recientes <- function(x, tasa, suavizar_en_log = FALSE, alpha = 0.05) {
+.seleccionar_quiebres_recientes <- function(x, tasa, suavizar_en_log = FALSE, alpha = 0.05, D = NULL) {
   ventana <- 12L
   bloque <- ventana %/% 2L
   minimo <- 3L
@@ -350,12 +350,23 @@ m_joinpoint <- function(x, y, max_jp = 3, min_seg = 4,
   if (suavizar_en_log) tasa <- pmax(tasa, 1e-6)
   lambda <- 0.40
   motivo <- "alcance de la serie disponible"
+  # Con defunciones, los bloques usan la dispersión de un ajuste por bloques de seis años.
+  disp_bloques <- if (!is.null(D)) .dispersion_tramos(D, seq(min(x), max(x), by = bloque)) else NULL
+  contrastes <- list()
   repeat {
     i <- x > cursor - ventana & x <= cursor
     if (sum(i) < 2L * minimo + 1L) break
     corte <- .quiebre_reciente(x[i], .suavizar_busqueda(x[i], tasa[i], suavizar_en_log),
                               ventana = ventana, minimo = minimo, lambda = lambda, alfa = alpha)
-    if (length(corte) && .confirmar_quiebre(x[i], tasa[i], corte, alfa = alpha, lambda = lambda)) {
+    if (!is.null(D)) {
+      prueba <- .contraste_corte_recuentos(D, cursor, ventana, bloque, minimo, corte, alpha)
+      contrastes[[length(contrastes) + 1L]] <- prueba
+      confirmado <- !is.null(prueba) && prueba$significativo
+      if (confirmado) corte <- prueba$corte
+    } else {
+      confirmado <- length(corte) && .confirmar_quiebre(x[i], tasa[i], corte, alfa = alpha, lambda = lambda)
+    }
+    if (confirmado) {
       recientes <- c(recientes, corte)
       cursor <- fin_historico <- corte - 1L
       sin_quiebre <- 0L
@@ -363,8 +374,13 @@ m_joinpoint <- function(x, y, max_jp = 3, min_seg = 4,
     }
     # Los dos bloques ocupan mitades disjuntas de la misma ventana.
     medio <- cursor - bloque
-    a <- vap_tramo(x, tasa, cursor - ventana + 1L, medio, alpha)
-    b <- vap_tramo(x, tasa, medio + 1L, cursor, alpha)
+    if (is.null(D)) {
+      a <- vap_tramo(x, tasa, cursor - ventana + 1L, medio, alpha)
+      b <- vap_tramo(x, tasa, medio + 1L, cursor, alpha)
+    } else {
+      a <- .vap_recuentos(D, cursor - ventana + 1L, medio, disp_bloques, alpha)
+      b <- .vap_recuentos(D, medio + 1L, cursor, disp_bloques, alpha)
+    }
     misma_direccion <- a$tendencia %in% c("DESCENSO", "AUMENTO") && a$tendencia == b$tendencia
     if (misma_direccion && max(a$LI, b$LI) <= min(a$LS, b$LS)) {
       fin_historico <- cursor
@@ -388,13 +404,14 @@ m_joinpoint <- function(x, y, max_jp = 3, min_seg = 4,
     quiebres_bic(x[i], .suavizar_busqueda(x[i], tasa[i], suavizar_en_log), max_jp, minimo,
                  penalizacion = 1)$quiebres else numeric(0)
   list(recientes = sort(recientes), final_bic = final_bic, historicos = historicos,
-       fin_historico = fin_historico, motivo = motivo)
+       fin_historico = fin_historico, motivo = motivo, contrastes = contrastes)
 }
 
-# Busca intervalos de cuatro tasas consecutivas dentro de descensos largos.
+# Busca períodos de 4 a 8 tasas consecutivas sin descenso dentro de descensos largos.
 # El recorrido observado propone una pausa y el BIC evalúa sus dos cortes juntos.
 .pausas_en_descensos <- function(x, y, tramos, alpha) {
   anios <- 4L
+  max_anios <- 8L
   margen <- 3L
   candidatos <- which(tramos$tendencia == "DESCENSO" & tramos$n >= anios + 2L * margen)
   pausas <- lapply(candidatos, function(k) {
@@ -402,19 +419,23 @@ m_joinpoint <- function(x, y, max_jp = 3, min_seg = 4,
     i <- x >= tr$desde & x <= tr$hasta
     x_tramo <- x[i]
     y_tramo <- y[i]
-    ultimo_inicio <- length(x_tramo) - anios - margen + 1L
-    caida <- 1 - (1 + tr$VAP / 100)^(anios - 1L)
-    posibles <- lapply(seq.int(margen + 1L, ultimo_inicio), function(j) {
-      ind <- seq.int(j, length.out = anios)
-      x_periodo <- x_tramo[ind]
-      if (any(diff(x_periodo) != 1)) return(NULL)
-      tasas <- y_tramo[ind]
-      recorrido <- 1 - min(tasas) / max(tasas)
-      if (recorrido > caida / 2) return(NULL)
-      vap <- vap_tramo(x_periodo, tasas, x_periodo[1], tail(x_periodo, 1L), alpha)
-      if (vap$tendencia == tr$tendencia) return(NULL)
-      data.frame(desde = vap$desde, hasta = vap$hasta, amplitud = recorrido)
-    })
+    n <- length(x_tramo)
+    posibles <- list()
+    for (j in seq.int(margen + 1L, n - margen - anios + 1L)) {
+      for (largo in anios:min(max_anios, n - margen - j + 1L)) {
+        ind <- seq.int(j, length.out = largo)
+        x_periodo <- x_tramo[ind]
+        if (any(diff(x_periodo) != 1)) break
+        tasas <- y_tramo[ind]
+        # Las tasas del período varían menos que la mitad de la caída que predice el tramo.
+        caida <- 1 - (1 + tr$VAP / 100)^(largo - 1L)
+        recorrido <- 1 - min(tasas) / max(tasas)
+        if (recorrido > caida / 2) next
+        vap <- vap_tramo(x_periodo, tasas, x_periodo[1], tail(x_periodo, 1L), alpha)
+        if (vap$tendencia == tr$tendencia) next
+        posibles[[length(posibles) + 1L]] <- data.frame(desde = vap$desde, hasta = vap$hasta, amplitud = recorrido)
+      }
+    }
     posibles <- do.call(rbind, posibles)
     if (is.null(posibles)) return(NULL)
     # El BIC usa las mismas rectas log-lineales separadas que se van a mostrar.
@@ -426,38 +447,160 @@ m_joinpoint <- function(x, y, max_jp = 3, min_seg = 4,
         stats::lm(log_tasa ~ tiempo, data = datos)
       stats::BIC(ajuste) + length(cortes) * log(nrow(datos))
     }
-    # Se prueban primero las ventanas de menor recorrido y se dejan tres tasas entre pausas.
+    # En cada vuelta se incorpora la pausa que más baja el BIC, con tres tasas entre pausas.
     elegidos <- integer(0)
     cortes <- numeric(0)
     bic_actual <- bic(cortes)
-    for (j in order(posibles$amplitud, posibles$desde)) {
-      a <- match(posibles$desde[j], x_tramo)
-      b <- match(posibles$hasta[j], x_tramo)
-      desde_elegidos <- match(posibles$desde[elegidos], x_tramo)
-      hasta_elegidos <- match(posibles$hasta[elegidos], x_tramo)
-      cerca <- a <= hasta_elegidos + margen & b >= desde_elegidos - margen
-      if (any(cerca)) next
-      cortes_propuestos <- sort(c(cortes, posibles$desde[j], posibles$hasta[j] + 1L))
-      bic_propuesto <- bic(cortes_propuestos)
-      if (bic_propuesto < bic_actual) {
-        elegidos <- c(elegidos, j)
-        cortes <- cortes_propuestos
-        bic_actual <- bic_propuesto
-      }
+    repeat {
+      a <- match(posibles$desde, x_tramo)
+      b <- match(posibles$hasta, x_tramo)
+      libres <- vapply(seq_len(nrow(posibles)), function(j) {
+        !(j %in% elegidos) && !any(a[j] <= b[elegidos] + margen & b[j] >= a[elegidos] - margen)
+      }, logical(1))
+      if (!any(libres)) break
+      bics <- rep(Inf, nrow(posibles))
+      bics[libres] <- vapply(which(libres), function(j)
+        bic(sort(c(cortes, posibles$desde[j], posibles$hasta[j] + 1L))), 0.0)
+      j <- which.min(bics)
+      if (bics[j] >= bic_actual) break
+      elegidos <- c(elegidos, j)
+      cortes <- sort(c(cortes, posibles$desde[j], posibles$hasta[j] + 1L))
+      bic_actual <- bics[j]
     }
     posibles[sort(elegidos), , drop = FALSE]
   })
   do.call(rbind, pausas)
 }
 
-.ajustes_quiebres_recientes <- function(x, y, alpha = 0.05, suavizar_en_log = FALSE) {
-  q <- .seleccionar_quiebres_recientes(x, y, suavizar_en_log, alpha)
+# ---- Precisión de cada año a partir de las defunciones -------------------------
+# La varianza de log(tasa) en cada año suma el azar de los recuentos (1 / defunciones)
+# y una variación extra común a todos los años (s2), que domina en las series grandes.
+# s2 se estima de forma robusta con las segundas diferencias de log(tasa).
+.precision_recuentos <- function(x, y, def) {
+  ly <- log(y)
+  v_total <- if (length(ly) >= 5L) stats::mad(diff(ly, differences = 2))^2 / 6 else 0
+  s2 <- max(0, v_total - stats::median(1 / def))
+  w <- 1 / (1 / def + s2)
+  list(x = x, y = y, z = ly, w = w / mean(w), s2 = s2)
+}
+
+.sub_recuentos <- function(D, i) {
+  D$x <- D$x[i]; D$y <- D$y[i]; D$z <- D$z[i]; D$w <- D$w[i]
+  D
+}
+
+# Regresión ponderada de log(tasa); Vu es la covarianza sin escalar.
+.mc_ponderados <- function(X, D) {
+  sw <- sqrt(D$w)
+  q <- qr(sw * X)
+  b <- qr.coef(q, sw * D$z); b[is.na(b)] <- 0
+  r <- D$z - as.vector(X %*% b)
+  k <- q$rank; piv <- q$pivot[seq_len(k)]
+  Vu <- matrix(0, ncol(X), ncol(X))
+  Vu[piv, piv] <- chol2inv(qr.R(q)[seq_len(k), seq_len(k), drop = FALSE])
+  list(coef = b, Vu = Vu, scr = sum(D$w * r^2), gl = length(D$z) - k)
+}
+
+# Dispersión común del modelo por tramos: cada tramo con su nivel y su pendiente.
+.dispersion_tramos <- function(D, desde) {
+  g <- factor(findInterval(D$x, sort(unique(desde))))
+  xc <- D$x - mean(D$x)
+  X <- if (nlevels(g) == 1L) cbind(1, xc) else {
+    G <- stats::model.matrix(~ 0 + g)
+    cbind(G, G * xc)
+  }
+  a <- .mc_ponderados(X, D)
+  list(phi = if (a$gl > 0) a$scr / a$gl else NA_real_, gl = a$gl)
+}
+
+.vap_recuentos <- function(D, a, b, disp, alpha = 0.05) {
+  i <- which(D$x >= a & D$x <= b)
+  if (length(i) < 3L || !is.finite(disp$phi) || disp$gl < 1) return(vap_tramo(D$x, D$y, a, b, alpha))
+  xx <- D$x[i]; xc <- mean(xx)
+  f <- .mc_ponderados(cbind(1, xx - xc), .sub_recuentos(D, i))
+  be <- f$coef[2]; ee <- sqrt(disp$phi * f$Vu[2, 2])
+  tc <- stats::qt(1 - alpha / 2, disp$gl)
+  pv <- 2 * stats::pt(-abs(be / ee), disp$gl)
+  vap <- 100 * expm1(be)
+  data.frame(desde = a, hasta = b, n = length(i), VAP = vap,
+             LI = 100 * expm1(be - tc * ee), LS = 100 * expm1(be + tc * ee),
+             p = pv, tendencia = clasificar(pv, vap, alpha), beta = unname(be), ee = unname(ee),
+             a0 = unname(f$coef[1] - be * xc), row.names = NULL)
+}
+
+# Misma salida que .tramos_por_cortes(compartir_corte = FALSE), con la precisión de cada año.
+.tramos_recuentos <- function(D, cortes, alpha = 0.05) {
+  lim <- sort(unique(c(min(D$x), cortes, max(D$x) + 1L)))
+  desde <- head(lim, -1L); hasta <- tail(lim, -1L) - 1L
+  disp <- .dispersion_tramos(D, desde)
+  tr <- do.call(rbind, Map(function(a, b) .vap_recuentos(D, a, b, disp, alpha), desde, hasta))
+  lin <- do.call(rbind, lapply(seq_len(nrow(tr)), function(k) {
+    if (is.na(tr$beta[k])) return(NULL)
+    aa <- seq(tr$desde[k], tr$hasta[k])
+    data.frame(tramo = k, anio = aa, ajustado = exp(tr$a0[k] + tr$beta[k] * aa))
+  }))
+  list(tramos = tr, lineas = lin, dispersion = disp)
+}
+
+# Normales fijas: el resultado no cambia entre corridas.
+.normales_fijas <- function(n, B, semilla = 2024L) {
+  hay <- exists(".Random.seed", envir = globalenv())
+  if (hay) previa <- get(".Random.seed", envir = globalenv())
+  on.exit(if (hay) assign(".Random.seed", previa, envir = globalenv())
+          else if (exists(".Random.seed", envir = globalenv())) rm(".Random.seed", envir = globalenv()))
+  set.seed(semilla)
+  matrix(stats::rnorm(n * B), n, B)
+}
+
+# Contraste del corte reciente sobre las tasas observadas. Los años candidatos son los
+# mismos de la búsqueda ponderada (de 8 a 3 años antes del final de la ventana) y la
+# tendencia previa se estima con hasta `previos` años más. El valor p corresponde al
+# mayor cambio de pendiente entre los candidatos (se simula su distribución), así que
+# tiene en cuenta que el año se eligió mirando los datos.
+.contraste_corte_recuentos <- function(D, cursor, ventana = 12L, previos = 6L, minimo = 3L,
+                                       propuesto = integer(0), alpha = 0.05, B = 1999L) {
+  i <- which(D$x > cursor - ventana - previos & D$x <= cursor)
+  if (length(i) < 2L * minimo + 1L) return(NULL)
+  S <- .sub_recuentos(D, i)
+  t <- S$x - cursor
+  cand <- t[t >= -(ventana - minimo - 1L) & t <= -minimo & t > min(t) + minimo - 1L]
+  if (!length(cand)) return(NULL)
+  n <- length(t)
+  X0 <- cbind(1, t)
+  a0 <- .mc_ponderados(X0, S)
+  H <- vapply(cand, function(cc) pmax(0, t - cc), numeric(n))
+  H <- matrix(H, nrow = n)
+  Fs <- vapply(seq_along(cand), function(k) {
+    a1 <- .mc_ponderados(cbind(X0, H[, k]), S)
+    max(0, a0$scr - a1$scr) / (a1$scr / a1$gl)
+  }, 0.0)
+  sw <- sqrt(S$w)
+  Q0 <- qr.Q(qr(sw * X0))
+  Hr <- sw * H; Hr <- Hr - Q0 %*% crossprod(Q0, Hr)
+  E <- .normales_fijas(n, B)
+  R0 <- E - Q0 %*% crossprod(Q0, E)
+  num <- crossprod(Hr, R0)^2 / colSums(Hr^2)
+  Fsim <- num / (matrix(colSums(R0^2), nrow(num), B, byrow = TRUE) - num) * (n - 3)
+  p_busqueda <- (1 + sum(apply(Fsim, 2, max) >= max(Fs))) / (B + 1)
+  # Ubicación: la propuesta por la búsqueda ponderada si su propio cambio es significativo;
+  # si no, el año con el mayor cambio de pendiente.
+  k <- which.max(Fs)
+  j <- match(propuesto - cursor, cand)
+  if (length(j) == 1L && !is.na(j) && stats::pf(Fs[j], 1, n - 3, lower.tail = FALSE) < alpha) k <- j
+  list(corte = as.integer(cand[k] + cursor), p = p_busqueda, significativo = p_busqueda < alpha)
+}
+
+.ajustes_quiebres_recientes <- function(x, y, alpha = 0.05, suavizar_en_log = FALSE, def = NULL) {
+  D <- if (!is.null(def)) .precision_recuentos(x, y, def) else NULL
+  tramos_de <- function(cortes) if (is.null(D)) .tramos_por_cortes(x, y, cortes, alpha, compartir_corte = FALSE)
+                                else .tramos_recuentos(D, cortes, alpha)
+  q <- .seleccionar_quiebres_recientes(x, y, suavizar_en_log, alpha, D)
   cortes <- sort(c(q$historicos, q$recientes, q$final_bic))
-  r <- .tramos_por_cortes(x, y, cortes, alpha, compartir_corte = FALSE)
+  r <- tramos_de(cortes)
   pausas <- .pausas_en_descensos(x, y, r$tramos, alpha)
   if (NROW(pausas)) {
     cortes <- sort(c(cortes, pausas$desde, pausas$hasta + 1L))
-    r <- .tramos_por_cortes(x, y, cortes, alpha, compartir_corte = FALSE)
+    r <- tramos_de(cortes)
     # Una pausa puede dejar un resto corto del descenso entre ella y un corte. Con tan pocas
     # tasas ese resto saldría sin cambio significativo aunque siga bajando: se une al tramo
     # vecino del otro lado si también es de descenso. No se quitan los cortes recientes.
@@ -478,37 +621,46 @@ m_joinpoint <- function(x, y, max_jp = 3, min_seg = 4,
       }
       if (is.na(quitar)) break
       cortes <- setdiff(cortes, quitar)
-      r <- .tramos_por_cortes(x, y, cortes, alpha, compartir_corte = FALSE)
+      r <- tramos_de(cortes)
     }
   }
-  c(r, list(quiebres = cortes, seleccion = q, pausas = pausas))
+  c(r, list(quiebres = cortes, seleccion = q, pausas = pausas, recuentos = !is.null(D)))
 }
 
-m_quiebres_recientes <- function(x, y, alpha = 0.05) {
+# def (opcional): defunciones de cada año. Si se dan, la precisión de cada año entra en el
+# contraste del corte reciente y en la VAP de los tramos; si no, se usan solo las tasas.
+m_quiebres_recientes <- function(x, y, alpha = 0.05, def = NULL) {
   i <- which(is.finite(x) & is.finite(y) & y > 0)
+  con_def <- !is.null(def) && length(def) == length(x)
+  if (con_def) i <- i[is.finite(def[i]) & def[i] > 0]
   i <- i[order(x[i])]
   x <- x[i]; y <- y[i]
+  def <- if (con_def) def[i] else NULL
   nombre <- "Quiebres recientes ponderados"
   if (length(x) < 6) {
     tr <- vap_tramo(x, y, 0, 1)[0, ]
     return(.resultado(nombre, tr, numeric(0), NULL, "Se necesitan al menos seis tasas positivas.",
                       list(ajuste_por_tramo = TRUE)))
   }
-  r <- .ajustes_quiebres_recientes(x, y, alpha)
+  r <- .ajustes_quiebres_recientes(x, y, alpha, def = def)
   q <- r$seleccion
+  con_def <- isTRUE(r$recuentos)
   mostrar <- function(a) if (length(a)) paste(a, collapse = ", ") else "ninguno"
   .resultado(nombre, r$tramos, r$quiebres, r$lineas,
     c("La búsqueda ponderada empieza en los últimos 12 años. En cada ventana se suavizan sus propias tasas y se les da más peso a los años más cercanos al final.",
-      "Cada corte requiere p < 0,05 para el cambio de pendiente en el ajuste ponderado sobre la tasa suavizada, una mejora del error superior al 2 % y p < 0,05 en el contraste del mismo corte en las tasas observadas. Estos umbrales son exploratorios.",
+      if (con_def) "La búsqueda ponderada propone el año del corte. Se confirma con las tasas observadas si el cambio de pendiente supera lo esperable por azar en alguno de los años candidatos (p < 0,05, teniendo en cuenta que el año se eligió mirando los datos). La tendencia previa se estima con hasta 18 años."
+      else "Cada corte requiere p < 0,05 para el cambio de pendiente en el ajuste ponderado sobre la tasa suavizada, una mejora del error superior al 2 % y p < 0,05 en el contraste del mismo corte en las tasas observadas. Estos umbrales son exploratorios.",
+      if (con_def) "Cada año pesa según su precisión: el azar de sus defunciones más una variación común a todos los años, estimada con la serie.",
       sprintf("Fin de la búsqueda ponderada por %s. Período evaluado por BIC simple hasta %d.", q$motivo, q$fin_historico),
       sprintf("Quiebres por búsqueda reciente: %s. Quiebres históricos por BIC: %s.", mostrar(q$recientes), mostrar(q$historicos)),
       "Si la búsqueda ponderada no fija un corte, el BIC revisa sobre las tasas observadas los años que cubren las dos primeras ventanas, hasta 18. Se fija un corte dentro de los últimos 12 años si separa una tendencia significativa previa de un tramo con distinta clasificación.",
       if (length(q$final_bic)) sprintf("Corte incorporado en la revisión del tramo final: %d.", q$final_bic),
-      "Las pausas candidatas de cuatro años dentro de descensos se incorporan si ambos cortes juntos mejoran el BIC de las rectas separadas sobre las tasas observadas.",
+      "Las pausas candidatas de cuatro a ocho años dentro de descensos se incorporan si ambos cortes juntos mejoran el BIC de las rectas separadas sobre las tasas observadas; primero la que más lo mejora.",
       "Si una pausa deja entre ella y un corte un resto de menos de cinco años, ese resto se une al tramo de descenso vecino.",
       if (NROW(r$pausas)) sprintf("Pausas incorporadas: %s.",
         paste(sprintf("%d–%d", r$pausas$desde, r$pausas$hasta), collapse = ", ")),
-      "La línea y la VAP se ajustan con las tasas observadas positivas de cada tramo. Los intervalos y valores p son exploratorios y están condicionados a los cortes elegidos."),
+      if (con_def) "La línea y la VAP de cada tramo se ajustan con sus tasas observadas, ponderadas por la precisión de cada año, con una dispersión común estimada con todos los tramos. Los intervalos y valores p son exploratorios y están condicionados a los cortes elegidos."
+      else "La línea y la VAP se ajustan con las tasas observadas positivas de cada tramo. Los intervalos y valores p son exploratorios y están condicionados a los cortes elegidos."),
     list(quiebres_recientes = sort(c(q$recientes, q$final_bic)), quiebres_historicos = q$historicos,
          fin_historico = q$fin_historico, motivo_bic = q$motivo,
          ajuste_por_tramo = TRUE,
@@ -564,7 +716,7 @@ resumen_metodo <- function(r) {
 comparar_metodos <- function(x, y, def = NULL, nv = NULL, h = 5, min_seg = 4, max_jp = 3,
                              nperm = 999, corte_its = 2020, alpha = 0.05, max_bonferroni = 5) {
   l <- list(
-    m_quiebres_recientes(x, y, alpha = alpha),
+    m_quiebres_recientes(x, y, alpha = alpha, def = def),
     m_joinpoint(x, y, max_jp, min_seg, "bic_nci", alpha = alpha),
     m_baiperron(x, y, h = h, alpha = alpha),
     m_joinpoint(x, y, max_jp, min_seg, "permutaciones", nperm = nperm, alpha = alpha, vap = "tramo",

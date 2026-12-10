@@ -89,7 +89,7 @@ trienio <- function(anio, ind) {
 
 # cifras de la portada (calculadas con los datos, no escritas a mano)
 u <- nac[nac$anio == ULT, ]; u0 <- nac[nac$anio == ULT - 1, ]; p0 <- nac[nac$anio == ANIO0, ]
-ajuste_nac <- m_quiebres_recientes(nac$anio, nac$TMI)
+ajuste_nac <- m_quiebres_recientes(nac$anio, nac$TMI, def = nac$def_infantiles)
 fuente_2025 <- "https://www.argentina.gob.ar/noticias/la-tasa-de-mortalidad-infantil-se-redujo-05-puntos-durante-2025"
 resumen_tramo <- local({
   tramo <- tail(ajuste_nac$tramos, 1L)
@@ -1441,7 +1441,7 @@ server <- function(input, output, session) {
                     max_bonferroni = if (isTRUE(input$t_bonf)) 5 else NULL)),
       jp_bic = m_joinpoint(s$x, s$y, num(input$t_maxjp, 3), num(input$t_minseg, 4), if (is.null(input$t_bic)) "bic_nci" else input$t_bic,
                           vap = if (is.null(input$t_vap)) "modelo" else input$t_vap),
-      recientes = m_quiebres_recientes(s$x, s$y),
+      recientes = m_quiebres_recientes(s$x, s$y, def = s$def),
       its = { i <- s$x >= 2005; m_its(s$x[i], s$def[i], s$nv[i], corte = as.integer(input$t_corte)) },
       manual = m_manual(s$x, s$y, suppressWarnings(as.numeric(strsplit(input$t_cortes, "[,; ]+")[[1]]))),
       lineal = m_loglineal(s$x, s$y))
@@ -1497,7 +1497,7 @@ server <- function(input, output, session) {
     do.call(rbind, lapply(c("00", prov$cod), function(cd) {
       s <- tmi[tmi$cod == cd & tmi$anio >= per[1] & tmi$anio <= per[2], ]
       s <- s[order(s$anio), ]
-      tr <- tail(m_quiebres_recientes(s$anio, s[[ind]])$tramos, 1L)
+      tr <- tail(m_quiebres_recientes(s$anio, s[[ind]], def = s[[COL_DEF[[ind]]]])$tramos, 1L)
       if (!nrow(tr)) {
         tr <- tr[NA_integer_, ]
         tr$tendencia <- tr$etiqueta <- "SIN DATOS"
