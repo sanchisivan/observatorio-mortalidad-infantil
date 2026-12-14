@@ -155,17 +155,29 @@ separar una tendencia significativa previa de un tramo final con distinta
 clasificación. Si se acepta, el BIC histórico se aplica hasta el año anterior a
 ese corte.
 
-Dentro de cada descenso significativo de al menos diez tasas se revisan períodos
-de cuatro a ocho años consecutivos, dejando al menos tres observaciones a cada
-lado y entre pausas seleccionadas. El recorrido entre la tasa mínima y la máxima,
-como porcentaje de la máxima, debe ser como máximo la mitad de la caída que
-predice el descenso para ese período, y el período no debe mostrar un descenso
-significativo propio. Se incorporan los dos cortes de una pausa solo si reducen el
-BIC de las regresiones log-lineales separadas sobre las tasas observadas del
-descenso que se está revisando; en cada vuelta se agrega la pausa que más lo
-reduce. El BIC cuenta dos coeficientes de regresión y la ubicación por cada corte
-nuevo. Si una pausa deja entre ella y un corte un resto de menos de cinco años,
-ese resto se une al tramo de descenso vecino; nunca se quitan cortes recientes.
+Dentro de cada descenso o aumento significativo de al menos diez tasas se revisan
+períodos de cuatro a ocho años consecutivos, dejando al menos tres observaciones a
+cada lado y entre pausas seleccionadas. El recorrido entre la tasa mínima y la
+máxima, como porcentaje de la máxima, debe ser como máximo la mitad del cambio
+(caída o suba) que predice el tramo para ese período, y el período no debe mostrar
+una tendencia significativa propia en la misma dirección que el tramo. Se
+incorporan los dos cortes de una pausa solo si reducen el BIC de las regresiones
+log-lineales separadas sobre las tasas observadas del tramo que se está revisando;
+en cada vuelta se agrega la pausa que más lo reduce. El BIC cuenta dos coeficientes
+de regresión y la ubicación por cada corte nuevo. Si una pausa deja entre ella y un
+corte un resto de menos de cinco años, ese resto se une al tramo vecino del otro
+lado cuando tiene la misma tendencia que el tramo de la pausa; nunca se quitan
+cortes recientes.
+
+Si el último tramo es un descenso o un aumento significativo de al menos siete
+tasas, se revisan sus últimos cuatro a ocho años como posible meseta final. El
+período no debe mostrar una tendencia significativa propia en la misma dirección
+que el tramo, el resto del tramo sí debe mostrarla, la pendiente del período debe
+ser significativamente más plana que la del resto (prueba t con la dispersión
+común) y el corte debe reducir el BIC de las regresiones log-lineales separadas
+sobre las tasas observadas del tramo. Entre los períodos que cumplen se elige el
+de menor BIC. La búsqueda reciente puede no ver este cambio cuando antes hubo uno
+mayor, y las pausas necesitan años a ambos lados.
 
 El último quiebre marca el comienzo del tramo que se muestra en **Tendencia por
 provincia**. La línea, la VAP y su intervalo se estiman por separado en cada

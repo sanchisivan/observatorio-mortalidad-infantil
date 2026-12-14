@@ -412,13 +412,13 @@ m_joinpoint <- function(x, y, max_jp = 3, min_seg = 4,
        fin_historico = fin_historico, motivo = motivo, contrastes = contrastes)
 }
 
-# Busca períodos de 4 a 8 tasas consecutivas sin descenso dentro de descensos largos.
+# Busca períodos de 4 a 8 tasas consecutivas sin cambio dentro de descensos o aumentos largos.
 # El recorrido observado propone una pausa y el BIC evalúa sus dos cortes juntos.
-.pausas_en_descensos <- function(x, y, tramos, alpha, D = NULL, disp = NULL) {
+.pausas_en_tendencias <- function(x, y, tramos, alpha, D = NULL, disp = NULL) {
   anios <- 4L
   max_anios <- 8L
   margen <- 3L
-  candidatos <- which(tramos$tendencia == "DESCENSO" & tramos$n >= anios + 2L * margen)
+  candidatos <- which(tramos$tendencia %in% c("DESCENSO", "AUMENTO") & tramos$n >= anios + 2L * margen)
   pausas <- lapply(candidatos, function(k) {
     tr <- tramos[k, ]
     i <- x >= tr$desde & x <= tr$hasta
@@ -432,14 +432,15 @@ m_joinpoint <- function(x, y, max_jp = 3, min_seg = 4,
         x_periodo <- x_tramo[ind]
         if (any(diff(x_periodo) != 1)) break
         tasas <- y_tramo[ind]
-        # Las tasas del período varían menos que la mitad de la caída que predice el tramo.
-        caida <- 1 - (1 + tr$VAP / 100)^(largo - 1L)
+        # Las tasas del período varían menos que la mitad del cambio (caída o suba) que predice el tramo.
+        cambio <- abs(1 - (1 + tr$VAP / 100)^(largo - 1L))
         recorrido <- 1 - min(tasas) / max(tasas)
-        if (recorrido > caida / 2) next
+        if (recorrido > cambio / 2) next
         vap <- if (is.null(D)) vap_tramo(x_periodo, tasas, x_periodo[1], tail(x_periodo, 1L), alpha)
                else .vap_recuentos(D, x_periodo[1], tail(x_periodo, 1L), disp, alpha)
         if (vap$tendencia == tr$tendencia) next
-        posibles[[length(posibles) + 1L]] <- data.frame(desde = vap$desde, hasta = vap$hasta, amplitud = recorrido)
+        posibles[[length(posibles) + 1L]] <- data.frame(desde = vap$desde, hasta = vap$hasta, amplitud = recorrido,
+                                                        tendencia = tr$tendencia)
       }
     }
     posibles <- do.call(rbind, posibles)
@@ -476,6 +477,45 @@ m_joinpoint <- function(x, y, max_jp = 3, min_seg = 4,
     posibles[sort(elegidos), , drop = FALSE]
   })
   do.call(rbind, pausas)
+}
+
+# Busca, al final de un descenso o aumento largo, de 4 a 8 tasas en que la tendencia se detuvo.
+# El período no debe seguir la tendencia de forma significativa y el resto del tramo sí; su pendiente
+# debe ser significativamente más plana que la del resto, y el corte debe mejorar el BIC de las rectas
+# separadas sobre las tasas observadas del tramo, como en las pausas. Se elige el de menor BIC.
+.meseta_final <- function(x, y, tramos, cortes, tramos_de, alpha, D = NULL) {
+  margen <- 3L
+  u <- tramos[nrow(tramos), ]
+  if (!u$tendencia %in% c("DESCENSO", "AUMENTO") || u$n < 4L + margen) return(numeric(0))
+  i <- x >= u$desde
+  datos <- data.frame(log_tasa = log(y[i]), tiempo = x[i] - u$desde)
+  bic <- function(corte) {
+    if (!length(corte)) return(stats::BIC(stats::lm(log_tasa ~ tiempo, data = datos)))
+    datos$tramo <- factor(x[i] >= corte)
+    stats::BIC(stats::lm(log_tasa ~ 0 + tramo + tramo:tiempo, data = datos)) + log(nrow(datos))
+  }
+  mejor <- numeric(0)
+  bic_mejor <- bic(numeric(0))
+  for (largo in 4L:min(8L, u$n - margen)) {
+    corte <- max(x) - largo + 1L
+    if (sum(x >= corte) != largo) next
+    r <- tramos_de(sort(c(cortes, corte)))
+    k <- nrow(r$tramos)
+    meseta <- r$tramos[k, ]
+    resto <- r$tramos[k - 1L, ]
+    if (meseta$tendencia == u$tendencia || resto$tendencia != u$tendencia) next
+    if (!is.finite(meseta$beta) || !is.finite(resto$beta)) next
+    if (abs(meseta$beta) >= abs(resto$beta) && sign(meseta$beta) == sign(resto$beta)) next
+    gl <- if (!is.null(D)) r$dispersion$gl else meseta$n + resto$n - 4L
+    t_dif <- (meseta$beta - resto$beta) / sqrt(meseta$ee^2 + resto$ee^2)
+    if (!is.finite(t_dif) || gl < 1 || 2 * stats::pt(-abs(t_dif), gl) >= alpha) next
+    b <- bic(corte)
+    if (b < bic_mejor) {
+      bic_mejor <- b
+      mejor <- corte
+    }
+  }
+  mejor
 }
 
 # ---- Precisión de cada año a partir de las defunciones -------------------------
@@ -603,25 +643,27 @@ m_joinpoint <- function(x, y, max_jp = 3, min_seg = 4,
   q <- .seleccionar_quiebres_recientes(x, y, suavizar_en_log, alpha, D)
   cortes <- sort(c(q$historicos, q$recientes, q$final_bic))
   r <- tramos_de(cortes)
-  pausas <- .pausas_en_descensos(x, y, r$tramos, alpha, D, r$dispersion)
+  pausas <- .pausas_en_tendencias(x, y, r$tramos, alpha, D, r$dispersion)
   if (NROW(pausas)) {
     cortes <- sort(c(cortes, pausas$desde, pausas$hasta + 1L))
     r <- tramos_de(cortes)
-    # Una pausa puede dejar un resto corto del descenso entre ella y un corte. Con tan pocas
-    # tasas ese resto saldría sin cambio significativo aunque siga bajando: se une al tramo
-    # vecino del otro lado si también es de descenso. No se quitan los cortes recientes.
+    # Una pausa puede dejar un resto corto del tramo entre ella y un corte. Con tan pocas
+    # tasas ese resto saldría sin cambio significativo aunque siga la tendencia: se une al
+    # tramo vecino del otro lado si tiene la misma tendencia que el tramo donde se encontró
+    # la pausa. No se quitan los cortes recientes.
     protegidos <- c(q$recientes, q$final_bic, pausas$desde, pausas$hasta + 1L)
     repeat {
       tr <- r$tramos
       pausa <- paste(tr$desde, tr$hasta) %in% paste(pausas$desde, pausas$hasta)
+      tend_pausa <- pausas$tendencia[match(paste(tr$desde, tr$hasta), paste(pausas$desde, pausas$hasta))]
       quitar <- NA_real_
       for (k in which(!pausa & tr$n < 5L)) {
         if (k > 1L && k < nrow(tr) && pausa[k - 1L] && !pausa[k + 1L] &&
-            tr$tendencia[k + 1L] == "DESCENSO" && !(tr$desde[k + 1L] %in% protegidos)) {
+            tr$tendencia[k + 1L] == tend_pausa[k - 1L] && !(tr$desde[k + 1L] %in% protegidos)) {
           quitar <- tr$desde[k + 1L]; break
         }
         if (k > 1L && k < nrow(tr) && pausa[k + 1L] && !pausa[k - 1L] &&
-            tr$tendencia[k - 1L] == "DESCENSO" && !(tr$desde[k] %in% protegidos)) {
+            tr$tendencia[k - 1L] == tend_pausa[k + 1L] && !(tr$desde[k] %in% protegidos)) {
           quitar <- tr$desde[k]; break
         }
       }
@@ -630,7 +672,15 @@ m_joinpoint <- function(x, y, max_jp = 3, min_seg = 4,
       r <- tramos_de(cortes)
     }
   }
-  c(r, list(quiebres = cortes, seleccion = q, pausas = pausas, recuentos = !is.null(D)))
+  # Meseta final: si el último tramo es un descenso o un aumento largo, se revisa si la tendencia
+  # se detuvo en sus últimos años. La búsqueda reciente puede no verlo cuando antes hubo un cambio
+  # mayor, y las pausas necesitan años a ambos lados.
+  meseta <- .meseta_final(x, y, r$tramos, cortes, tramos_de, alpha, D)
+  if (length(meseta)) {
+    cortes <- sort(c(cortes, meseta))
+    r <- tramos_de(cortes)
+  }
+  c(r, list(quiebres = cortes, seleccion = q, pausas = pausas, meseta_final = meseta, recuentos = !is.null(D)))
 }
 
 # def (opcional): defunciones de cada año. Si se dan, la precisión de cada año entra en el
@@ -661,13 +711,15 @@ m_quiebres_recientes <- function(x, y, alpha = 0.05, def = NULL) {
       sprintf("Quiebres por búsqueda reciente: %s. Quiebres históricos por BIC: %s.", mostrar(q$recientes), mostrar(q$historicos)),
       "Si la búsqueda ponderada no fija un corte, el BIC revisa sobre las tasas observadas los años que cubren las dos primeras ventanas, hasta 18. Se fija un corte dentro de los últimos 12 años si separa una tendencia significativa previa de un tramo con distinta clasificación.",
       if (length(q$final_bic)) sprintf("Corte incorporado en la revisión del tramo final: %d.", q$final_bic),
-      "Las pausas candidatas de cuatro a ocho años dentro de descensos se incorporan si ambos cortes juntos mejoran el BIC de las rectas separadas sobre las tasas observadas; primero la que más lo mejora.",
-      "Si una pausa deja entre ella y un corte un resto de menos de cinco años, ese resto se une al tramo de descenso vecino.",
+      "Las pausas candidatas de cuatro a ocho años dentro de descensos o aumentos se incorporan si ambos cortes juntos mejoran el BIC de las rectas separadas sobre las tasas observadas; primero la que más lo mejora.",
+      "Si una pausa deja entre ella y un corte un resto de menos de cinco años, ese resto se une al tramo vecino que tenga la misma tendencia que el tramo de la pausa.",
+      "Si el último tramo es un descenso o un aumento de al menos siete años, se revisa si la tendencia se detuvo en sus últimos cuatro a ocho años: ese período no debe seguir la tendencia de forma significativa y el resto del tramo sí, su pendiente debe ser significativamente más plana que la del resto y el corte debe mejorar el BIC.",
+      if (length(r$meseta_final)) sprintf("Meseta final incorporada: desde %d.", r$meseta_final),
       if (NROW(r$pausas)) sprintf("Pausas incorporadas: %s.",
         paste(sprintf("%d–%d", r$pausas$desde, r$pausas$hasta), collapse = ", ")),
       if (con_def) "La línea y la VAP de cada tramo se ajustan con sus tasas observadas, ponderadas por la precisión de cada año, con una dispersión común estimada con todos los tramos. Los intervalos y valores p son exploratorios y están condicionados a los cortes elegidos."
       else "La línea y la VAP se ajustan con las tasas observadas positivas de cada tramo. Los intervalos y valores p son exploratorios y están condicionados a los cortes elegidos."),
-    list(quiebres_recientes = sort(c(q$recientes, q$final_bic)), quiebres_historicos = q$historicos,
+    list(quiebres_recientes = sort(c(q$recientes, q$final_bic, r$meseta_final)), quiebres_historicos = q$historicos,
          fin_historico = q$fin_historico, motivo_bic = q$motivo,
          ajuste_por_tramo = TRUE,
          suavizada = data.frame(anio = x, tasa_suavizada = .suavizar_local(x, y))))
