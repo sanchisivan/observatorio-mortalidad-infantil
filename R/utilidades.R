@@ -17,8 +17,8 @@ COL_INDICADOR <- c(TMI = COL$azul, TMN = COL$naranja, TMPN = COL$aqua)
 COL_CATEG <- c(COL$azul, COL$naranja, COL$aqua, COL$amarillo, COL$magenta, COL$verde_serie, COL$violeta, COL$rojo)
 COL_CAUSA <- c(P = COL$azul, Q = COL$naranja, J = COL$aqua, AB = COL$amarillo, VY = COL$magenta,
                R = COL$verde_serie, OT = COL$violeta)
-COL_TENDENCIA <- c(DESCENSO = COL$azul, ESTABLE = COL$tenue, DETENIDO = "#e0a800", AUMENTO = COL$rojo, `SIN DATOS` = COL$eje)
-COL_SITUACION <- c(DESCENSO = "#174e94", ESTABLE = "#e2e4e8", DETENIDO = "#f2c230", AUMENTO = "#8f1d1d", `SIN DATOS` = "#eef0f2")
+COL_TENDENCIA <- c(DESCENSO = "#6a9bd1", ESTABLE = "#a9afb8", DETENIDO = "#e2b54a", AUMENTO = "#df8577", `SIN DATOS` = COL$eje)
+COL_SITUACION <- c(DESCENSO = "#9fc5e8", ESTABLE = "#dfe2e7", DETENIDO = "#f9dd8f", AUMENTO = "#eea397", `SIN DATOS` = "#eef0f2")
 
 # Meseta final: tramos finales sin cambio significativo. Si un tramo estable queda más de 5 % por
 # debajo del estable anterior, entre los dos hubo una baja y la meseta empieza en el segundo.

@@ -8,12 +8,12 @@
 .etiqueta_tramo <- function(e) ifelse(e %in% c("ESTABLE", "DETENIDO"), .etq_tend[e], e)
 
 .color_tramo <- function(cl) {
-  ifelse(cl == "ESTABLE", "#6b7280", ifelse(cl == "DETENIDO", "#b58900", unname(COL_TENDENCIA[cl])))
+  ifelse(cl == "ESTABLE", "#8b929c", ifelse(cl == "DETENIDO", "#d0a23a", unname(COL_TENDENCIA[cl])))
 }
 
 # Fondo de cada tramo según su tendencia: azul si baja, amarillo si dejó de bajar, gris en los
 # otros casos sin cambio significativo y rojo si sube. Tonos elegidos para que se distingan también con daltonismo.
-FONDO_TENDENCIA <- c(DESCENSO = "#dbe8fa", ESTABLE = "#efefef", DETENIDO = "#fdeeb0", AUMENTO = "#f9d6d3", `SIN DATOS` = "#f4f5f6")
+FONDO_TENDENCIA <- c(DESCENSO = "#e8f1fb", ESTABLE = "#f2f3f4", DETENIDO = "#fdf3d2", AUMENTO = "#fce8e4", `SIN DATOS` = "#f7f8f9")
 .fondo_tramo <- function(cl) unname(FONDO_TENDENCIA[cl])
 COLOR_LINEA_OBSERVADA <- "#a9b3be"
 
