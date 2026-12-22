@@ -11,9 +11,9 @@
   ifelse(cl == "ESTABLE", "#8b929c", ifelse(cl == "DETENIDO", "#d0a23a", unname(COL_TENDENCIA[cl])))
 }
 
-# Fondo de cada tramo según su tendencia: azul si baja, amarillo si dejó de bajar, gris en los
+# Fondo de cada tramo según su tendencia: verde si baja, amarillo si dejó de bajar, gris en los
 # otros casos sin cambio significativo y rojo si sube. Tonos elegidos para que se distingan también con daltonismo.
-FONDO_TENDENCIA <- c(DESCENSO = "#e8f1fb", ESTABLE = "#f2f3f4", DETENIDO = "#fdf3d2", AUMENTO = "#fce8e4", `SIN DATOS` = "#f7f8f9")
+FONDO_TENDENCIA <- c(DESCENSO = "#e7f5ed", ESTABLE = "#f2f3f4", DETENIDO = "#fdf3d2", AUMENTO = "#fce8e4", `SIN DATOS` = "#f7f8f9")
 .fondo_tramo <- function(cl) unname(FONDO_TENDENCIA[cl])
 COLOR_LINEA_OBSERVADA <- "#a9b3be"
 
@@ -314,7 +314,7 @@ informe_html <- function(archivo, titulo, subtitulo, x, y, r, id_metodo, compara
       "<p class='nota'>Los puntos unidos en gris muestran las tasas observadas. La línea de color muestra el ajuste de cada tramo. Los ajustes consecutivos se unen entre años. El asterisco indica p &lt; 0,05.</p>"
     else "<p class='nota'>Puntos: valores observados. Líneas: tendencia ajustada de cada tramo. El asterisco indica p &lt; 0,05.</p>",
     if ("DETENIDO" %in% .clase_vista(r$tramos))
-      "<p class='nota'>En amarillo, el tramo final sin cambio significativo que sigue a un descenso: la tasa dejó de bajar.</p>" else "",
+      "<p class='nota'>En amarillo, los tramos sin cambio significativo que siguen a un descenso: la tasa dejó de bajar.</p>" else "",
     if (nrow(r$tramos)) tabla_tramos_html(r$tramos, chips = FALSE, titulo = "Tramos del método"),
     if (length(r$notas)) paste0("<ul class='nota'>", paste0("<li>", r$notas, "</li>", collapse = ""), "</ul>") else "",
     sprintf("<h3>Sobre este método</h3><p>%s</p><p><b>Cómo elige los quiebres.</b> %s</p><p><b>Limitaciones.</b> %s</p>", m$que, m$elige, m$limites),

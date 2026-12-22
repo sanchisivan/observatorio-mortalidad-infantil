@@ -774,9 +774,9 @@ resumen_metodo <- function(r) {
              p = u$p, tendencia = u$etiqueta, stringsAsFactors = FALSE)
 }
 
-comparar_metodos <- function(x, y, def = NULL, nv = NULL, h = 5, min_seg = 4, max_jp = 3,
-                             nperm = 999, corte_its = 2020, alpha = 0.05, max_bonferroni = 5) {
-  l <- list(
+comparar_metodos <- function(x, y, def = NULL, h = 5, min_seg = 4, max_jp = 3,
+                             nperm = 999, alpha = 0.05, max_bonferroni = 5) {
+  list(
     m_quiebres_recientes(x, y, alpha = alpha, def = def),
     m_joinpoint(x, y, max_jp, min_seg, "bic_nci", alpha = alpha),
     m_baiperron(x, y, h = h, alpha = alpha),
@@ -784,10 +784,4 @@ comparar_metodos <- function(x, y, def = NULL, nv = NULL, h = 5, min_seg = 4, ma
                 max_bonferroni = max_bonferroni),
     m_joinpoint(x, y, max_jp, min_seg, "bic_simple", alpha = alpha)
   )
-  if (!is.null(def) && min(x) <= corte_its - 4 && max(x) >= corte_its + 2) {
-    desde <- max(min(x), 2005)
-    i <- x >= desde
-    l[[length(l) + 1]] <- m_its(x[i], def[i], nv[i], corte = corte_its, alpha = alpha)
-  }
-  l
 }

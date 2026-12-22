@@ -41,9 +41,9 @@ EXPLICA <- list(
   referencia = "La tasa de referencia resume la situación actual de cada jurisdicción a partir del último tramo de su tendencia. Puede coincidir con la tasa del último año o resumir un período reciente, y es más estable que la tasa de un solo año.",
   lectura = c(DESCENSO = "Descenso: la tasa baja de manera significativa, como es esperable.",
               ESTABLE = "Sin cambio significativo: el análisis no distingue con claridad un descenso o un aumento en ese tramo.",
-              DETENIDO = "Dejó de bajar: después de un descenso, el tramo más reciente no muestra un cambio significativo.",
+              DETENIDO = "Dejó de bajar: tramo sin cambio significativo que viene después de un descenso.",
               AUMENTO = "Aumento: la tasa sube de manera significativa y requiere atención."),
-  grafico = "El fondo y la línea continua corresponden a los tramos detectados. Celeste indica descenso; amarillo, que la tasa dejó de bajar (tramo final sin cambio significativo después de un descenso); gris, otros períodos sin cambio significativo, y rojo claro, aumento. Los puntos muestran las tasas anuales.",
+  grafico = "El fondo y la línea continua corresponden a los tramos detectados. Verde claro indica descenso; amarillo, que la tasa dejó de bajar (sin cambio significativo después de un descenso); gris, otros períodos sin cambio significativo, y rojo claro, aumento. Los puntos muestran las tasas anuales.",
   desigualdad = "Los promedios nacionales esconden diferencias entre provincias y entre grupos de población. Reducir la mortalidad infantil implica también achicar esas brechas, que en buena parte se explican por las condiciones de vida.")
 
 GLOSARIO <- c(

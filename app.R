@@ -667,7 +667,7 @@ panel_metodologia <- div(class = "contenedor", style = "max-width:920px",
         tags$li(tags$b("Variación anual porcentual (VAP): "), "cambio promedio de la tasa por año, en porcentaje, estimado con una regresión del logaritmo de la tasa sobre el año. Una VAP de −3 % significa que la tasa baja, en promedio, 3 % cada año."),
         tags$li(tags$b("Punto de quiebre: "), "año en el que cambia el ritmo de la tendencia."),
         tags$li(tags$b("Tendencia «estable»: "), "no se detecta un cambio estadísticamente significativo (p ≥ 0,05); no quiere decir que la tasa sea constante."),
-        tags$li(tags$b("«Dejó de bajar» (amarillo): "), "el tramo más reciente es estable y viene después de un descenso. Si antes hubo otra meseta en un nivel al menos 5 % más alto, se cuenta desde la última."))),
+        tags$li(tags$b("«Dejó de bajar» (amarillo): "), "tramo estable que viene después de un descenso. También se marca una meseta que queda más de 5 % por debajo de la anterior, porque entre las dos hubo una baja."))),
     accordion_panel("Grupos de causas de defunción",
       lapply(names(CAUSAS), function(k) div(class = "metodo-ficha", h4(CAUSAS[[k]]$nombre), p(CAUSAS[[k]]$texto), p(class = "ref", CAUSAS[[k]]$cie)))),
     accordion_panel("Métodos de análisis de tendencia", lapply(names(METODOS), ficha_metodo)),
@@ -1506,7 +1506,7 @@ server <- function(input, output, session) {
   t_comp <- reactive({
     s <- t_serie()
     withProgress(message = "Comparando métodos…", value = 0.5,
-      comparar_metodos(s$x, s$y, s$def, s$nv, h = if (length(s$x) < 30) 4 else 5))
+      comparar_metodos(s$x, s$y, s$def, h = if (length(s$x) < 30) 4 else 5))
   })
   output$t_comp <- renderPlotly(graf_comparacion(t_comp()))
 

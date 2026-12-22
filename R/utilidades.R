@@ -17,8 +17,8 @@ COL_INDICADOR <- c(TMI = COL$azul, TMN = COL$naranja, TMPN = COL$aqua)
 COL_CATEG <- c(COL$azul, COL$naranja, COL$aqua, COL$amarillo, COL$magenta, COL$verde_serie, COL$violeta, COL$rojo)
 COL_CAUSA <- c(P = COL$azul, Q = COL$naranja, J = COL$aqua, AB = COL$amarillo, VY = COL$magenta,
                R = COL$verde_serie, OT = COL$violeta)
-COL_TENDENCIA <- c(DESCENSO = "#6a9bd1", ESTABLE = "#a9afb8", DETENIDO = "#e2b54a", AUMENTO = "#df8577", `SIN DATOS` = COL$eje)
-COL_SITUACION <- c(DESCENSO = "#9fc5e8", ESTABLE = "#dfe2e7", DETENIDO = "#f9dd8f", AUMENTO = "#eea397", `SIN DATOS` = "#eef0f2")
+COL_TENDENCIA <- c(DESCENSO = "#58ad84", ESTABLE = "#a9afb8", DETENIDO = "#e2b54a", AUMENTO = "#df8577", `SIN DATOS` = COL$eje)
+COL_SITUACION <- c(DESCENSO = "#a3d9bb", ESTABLE = "#dfe2e7", DETENIDO = "#f9dd8f", AUMENTO = "#eea397", `SIN DATOS` = "#eef0f2")
 
 # Meseta final: tramos finales sin cambio significativo. Si un tramo estable queda más de 5 % por
 # debajo del estable anterior, entre los dos hubo una baja y la meseta empieza en el segundo.
@@ -32,14 +32,16 @@ COL_SITUACION <- c(DESCENSO = "#9fc5e8", ESTABLE = "#dfe2e7", DETENIDO = "#f9dd8
   k
 }
 
-# Clase con la que se muestra cada tramo. La meseta final que viene después de un descenso se muestra
-# aparte (DETENIDO: «dejó de bajar»). La clasificación estadística de los tramos no cambia.
+# Clase con la que se muestra cada tramo. Un tramo sin cambio significativo que viene después de un
+# descenso se muestra aparte (DETENIDO: «dejó de bajar»), y también las mesetas que lo siguen. Una
+# meseta más de 5 % por debajo de la anterior cuenta igual: entre las dos hubo una baja.
+# La clasificación estadística de los tramos no cambia.
 .clase_vista <- function(tr) {
   clase <- tr$tendencia
-  n <- length(clase)
-  if (!n || !identical(unname(clase[n]), "ESTABLE")) return(clase)
-  k <- .inicio_meseta(tr)
-  if (k > 1 && (clase[k - 1] %in% "DESCENSO" || .baja_entre_mesetas(tr, k))) clase[k:n] <- "DETENIDO"
+  for (k in seq_along(clase)[-1]) {
+    if (!identical(unname(tr$tendencia[k]), "ESTABLE")) next
+    if (clase[k - 1] %in% c("DESCENSO", "DETENIDO") || .baja_entre_mesetas(tr, k)) clase[k] <- "DETENIDO"
+  }
   clase
 }
 ESCALA_MAPA <- list(c(0, "#cde2fb"), c(0.25, "#86b6ef"), c(0.5, "#3987e5"), c(0.75, "#1c5cab"), c(1, "#0d366b"))
