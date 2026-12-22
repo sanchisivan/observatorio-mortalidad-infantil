@@ -94,7 +94,7 @@ ANUARIO <- "https://www.argentina.gob.ar/sites/default/files/anuario_estadistica
 resumen_tramo <- local({
   tramo <- tail(ajuste_nac$tramos, 1L)
   if (NROW(tramo) && tramo$tendencia != "SIN DATOS") {
-    list(periodo = sprintf("%d–%d", tramo$desde, tramo$hasta), titulo = .etq_tend[[tramo$tendencia]], texto = sprintf(
+    list(periodo = sprintf("%d–%d", tramo$desde, tramo$hasta), titulo = .etq_tend[[tail(.clase_vista(ajuste_nac$tramos), 1L)]], texto = sprintf(
       "Entre %d y %d, la variación anual estimada fue %s.",
       tramo$desde, tramo$hasta, fvap(tramo$VAP, tramo$LI, tramo$LS)))
   } else {
@@ -666,7 +666,8 @@ panel_metodologia <- div(class = "contenedor", style = "max-width:920px",
         tags$li(tags$b("Tasa de mortalidad posneonatal (TMPN): "), "defunciones de 28 días a menos de un año por 1.000 nacidos vivos."),
         tags$li(tags$b("Variación anual porcentual (VAP): "), "cambio promedio de la tasa por año, en porcentaje, estimado con una regresión del logaritmo de la tasa sobre el año. Una VAP de −3 % significa que la tasa baja, en promedio, 3 % cada año."),
         tags$li(tags$b("Punto de quiebre: "), "año en el que cambia el ritmo de la tendencia."),
-        tags$li(tags$b("Tendencia «estable»: "), "no se detecta un cambio estadísticamente significativo (p ≥ 0,05); no quiere decir que la tasa sea constante."))),
+        tags$li(tags$b("Tendencia «estable»: "), "no se detecta un cambio estadísticamente significativo (p ≥ 0,05); no quiere decir que la tasa sea constante."),
+        tags$li(tags$b("«Dejó de bajar» (amarillo): "), "el tramo más reciente es estable y viene después de un descenso. Si antes hubo otra meseta en un nivel al menos 5 % más alto, se cuenta desde la última."))),
     accordion_panel("Grupos de causas de defunción",
       lapply(names(CAUSAS), function(k) div(class = "metodo-ficha", h4(CAUSAS[[k]]$nombre), p(CAUSAS[[k]]$texto), p(class = "ref", CAUSAS[[k]]$cie)))),
     accordion_panel("Métodos de análisis de tendencia", lapply(names(METODOS), ficha_metodo)),
@@ -1473,7 +1474,8 @@ server <- function(input, output, session) {
     tagList(
         div(class = "serie-tendencia", tags$b(t_titulo()), info_grafico("t_graf")),
         div(HTML(sprintf("Último tramo del método (<b>%d–%d</b>): VAP %s %s", ul$desde, ul$hasta,
-                         fvap(ul$VAP, ul$LI, ul$LS), chip_tendencia(ul$etiqueta)))))
+                         fvap(ul$VAP, ul$LI, ul$LS),
+                         chip_tendencia(if (tail(.clase_vista(r$tramos), 1L) %in% "DETENIDO") "DETENIDO" else ul$etiqueta)))))
   })
   output$t_graf <- renderPlotly({
     r <- t_res(); s <- t_serie()
@@ -1497,7 +1499,7 @@ server <- function(input, output, session) {
   output$t_desc <- downloadHandler(
     filename = function() "tendencia_resultado.csv",
     content = function(f) {
-      r <- t_res(); d <- r$tramos
+      r <- t_res(); d <- r$tramos[names(r$tramos) != "nivel"]
       escribir_csv(cbind(serie = rep(t_titulo(), nrow(d)), metodo = rep(r$metodo, nrow(d)), d), f)
     })
 
@@ -1515,23 +1517,25 @@ server <- function(input, output, session) {
     do.call(rbind, lapply(c("00", prov$cod), function(cd) {
       s <- tmi[tmi$cod == cd & tmi$anio >= per[1] & tmi$anio <= per[2], ]
       s <- s[order(s$anio), ]
-      tr <- tail(m_quiebres_recientes(s$anio, s[[ind]], def = s[[COL_DEF[[ind]]]])$tramos, 1L)
+      todos <- m_quiebres_recientes(s$anio, s[[ind]], def = s[[COL_DEF[[ind]]]])$tramos
+      tr <- tail(todos, 1L)
+      vista <- if (nrow(tr)) tail(.clase_vista(todos), 1L) else "SIN DATOS"
       if (!nrow(tr)) {
         tr <- tr[NA_integer_, ]
         tr$tendencia <- tr$etiqueta <- "SIN DATOS"
       }
-      cbind(cod = cd, jurisdiccion = s$jurisdiccion[1], iso = s$iso[1], tr, stringsAsFactors = FALSE)
+      cbind(cod = cd, jurisdiccion = s$jurisdiccion[1], iso = s$iso[1], tr, vista = vista, stringsAsFactors = FALSE)
     }))
   })
   output$t_mapa <- renderPlotly({
     d <- t_actual()
-    estado <- .etq_tend[d$tendencia]
+    estado <- .etq_tend[d$vista]
     detalle <- ifelse(is.na(d$desde), estado,
                       sprintf("%d–%d · %s<br>VAP %s · p = %s", d$desde, d$hasta, estado,
                               fvap(d$VAP, d$LI, d$LS), fp(d$p)))
     d$txt <- sprintf("<b>%s</b><br>%s", d$jurisdiccion, detalle)
     d <- d[match(names(MAPA), d$iso), ]
-    d$col <- unname(COL_SITUACION[d$tendencia])
+    d$col <- unname(COL_SITUACION[d$vista])
     p <- plot_ly(source = "mapa_actual")
     for (i in seq_len(nrow(d))) {
       m <- MAPA[[i]]
@@ -1566,7 +1570,7 @@ server <- function(input, output, session) {
     d <- t_actual()
     periodo <- ifelse(is.na(d$desde), "—", sprintf("%d–%d", d$desde, d$hasta))
     HTML(.tabla_html(data.frame(d$jurisdiccion, periodo, fvap(d$VAP, d$LI, d$LS), fp(d$p),
-                                vapply(d$etiqueta, chip_tendencia, "")),
+                                vapply(ifelse(d$vista %in% "DETENIDO", "DETENIDO", d$etiqueta), chip_tendencia, "")),
                      c("Jurisdicción", "Último tramo detectado", "VAP anual (IC 95 %)", "p", "Tendencia")))
   })
   output$t_act_desc <- downloadHandler(
@@ -1579,6 +1583,8 @@ server <- function(input, output, session) {
   t_comp_df <- reactive(do.call(rbind, lapply(t_comp(), resumen_metodo)))
   output$t_comp_tabla <- renderUI({
     cd <- t_comp_df()
+    detenido <- vapply(t_comp(), function(r) isTRUE(tail(.clase_vista(r$tramos), 1L) == "DETENIDO"), TRUE)
+    cd$tendencia[detenido] <- "DETENIDO"
     HTML(.tabla_html(data.frame(cd$metodo, cd$quiebres, sprintf("%d–%d", cd$ultimo_desde, cd$ultimo_hasta),
                                 fvap(cd$VAP, cd$LI, cd$LS), vapply(cd$tendencia, chip_tendencia, "")),
                      c("Método", "Años de quiebre", "Último tramo", "VAP anual (IC 95 %)", "Tendencia")))
@@ -1586,7 +1592,7 @@ server <- function(input, output, session) {
   output$t_comp_desc <- downloadHandler(
     filename = function() "tendencia_comparacion_metodos.csv",
     content = function(f) {
-      d <- do.call(rbind, lapply(t_comp(), function(r) cbind(serie = t_titulo(), metodo = r$metodo, r$tramos)))
+      d <- do.call(rbind, lapply(t_comp(), function(r) cbind(serie = t_titulo(), metodo = r$metodo, r$tramos[names(r$tramos) != "nivel"])))
       escribir_csv(d, f)
     })
   output$t_informe <- downloadHandler(

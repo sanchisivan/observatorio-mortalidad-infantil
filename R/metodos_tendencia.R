@@ -61,6 +61,9 @@ vap_tramo <- function(x, y, a, b, alpha = 0.05) {
 .resultado <- function(metodo, tramos, quiebres, lineas, notas = character(0), extra = list()) {
   if (is.null(tramos$etiqueta)) tramos$etiqueta <- tramos$tendencia
   tramos <- tramos[, intersect(c("desde", "hasta", "n", "VAP", "LI", "LS", "p", "tendencia", "etiqueta"), names(tramos))]
+  # Nivel de cada tramo: sirve para saber si entre dos mesetas seguidas hubo una baja.
+  if (NROW(tramos) && NROW(lineas))
+    tramos$nivel <- as.numeric(tapply(lineas$ajustado, factor(lineas$tramo, levels = seq_len(nrow(tramos))), mean))
   rownames(tramos) <- NULL
   c(list(metodo = metodo, tramos = tramos, quiebres = sort(quiebres), lineas = lineas, notas = notas), extra)
 }

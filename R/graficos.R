@@ -2,18 +2,18 @@
 #  Gráficos del módulo de tendencias e informe descargable
 # =============================================================================
 
-.etq_tend <- c(DESCENSO = "Descenso", ESTABLE = "Sin cambio significativo", AUMENTO = "Aumento",
+.etq_tend <- c(DESCENSO = "Descenso", ESTABLE = "Sin cambio significativo", DETENIDO = "Dejó de bajar", AUMENTO = "Aumento",
                `SIN DATOS` = "Sin datos")
 
-.etiqueta_tramo <- function(e) ifelse(e == "ESTABLE", .etq_tend[["ESTABLE"]], e)
+.etiqueta_tramo <- function(e) ifelse(e %in% c("ESTABLE", "DETENIDO"), .etq_tend[e], e)
 
 .color_tramo <- function(cl) {
-  ifelse(cl == "ESTABLE", "#92510B", unname(COL_TENDENCIA[cl]))
+  ifelse(cl == "ESTABLE", "#6b7280", ifelse(cl == "DETENIDO", "#b58900", unname(COL_TENDENCIA[cl])))
 }
 
-# Fondo de cada tramo según su tendencia: azul si baja, gris si no hay cambio significativo
-# y rojo si sube. Tonos elegidos para que se distingan también con daltonismo.
-FONDO_TENDENCIA <- c(DESCENSO = "#dbe8fa", ESTABLE = "#efefef", AUMENTO = "#f9d6d3", `SIN DATOS` = "#f4f5f6")
+# Fondo de cada tramo según su tendencia: azul si baja, amarillo si dejó de bajar, gris en los
+# otros casos sin cambio significativo y rojo si sube. Tonos elegidos para que se distingan también con daltonismo.
+FONDO_TENDENCIA <- c(DESCENSO = "#dbe8fa", ESTABLE = "#efefef", DETENIDO = "#fdeeb0", AUMENTO = "#f9d6d3", `SIN DATOS` = "#f4f5f6")
 .fondo_tramo <- function(cl) unname(FONDO_TENDENCIA[cl])
 COLOR_LINEA_OBSERVADA <- "#a9b3be"
 
@@ -105,6 +105,7 @@ COLOR_LINEA_OBSERVADA <- "#a9b3be"
 # Serie observada + tramos ajustados coloreados por tendencia.
 graf_tendencia <- function(x, y, r, ytitulo = "Tasa por 1.000 nacidos vivos", sombreado = "tendencia") {
   tr <- r$tramos
+  clase <- .clase_vista(tr)
   p <- plotly::plot_ly()
   vistos <- character(0)
   etiqueta_ajuste <- if (isTRUE(r$ajuste_por_tramo)) "Ajuste del tramo" else "Ajuste"
@@ -112,7 +113,7 @@ graf_tendencia <- function(x, y, r, ytitulo = "Tasa por 1.000 nacidos vivos", so
   for (k in seq_len(nrow(tr))) {
     l <- lineas[lineas$tramo == k, ]
     if (is.null(l) || nrow(l) == 0) next
-    cl <- tr$tendencia[k]
+    cl <- clase[k]
     etiqueta <- .etq_tend[[cl]]
     plantilla <- sprintf("%%{x} · %%{y:.2f}<extra>%s %d–%d · %s</extra>",
                          etiqueta_ajuste, tr$desde[k], tr$hasta[k], etiqueta)
@@ -140,7 +141,7 @@ graf_tendencia <- function(x, y, r, ytitulo = "Tasa por 1.000 nacidos vivos", so
                          line = linea(COLOR_LINEA_OBSERVADA, 1.2), marker = punto(COL$tinta2, 6),
                           connectgaps = FALSE, hovertemplate = paste0("%{x} · %{y:.2f}<extra>", observado, "</extra>"))
   rellenos <- switch(sombreado,
-    tendencia = .fondo_tramo(tr$tendencia),
+    tendencia = .fondo_tramo(clase),
     tramo = rep_len(c("#E7EEF7", "#F6EBDB"), nrow(tr)),
     ninguno = character(0))
   limites <- .limites_bandas(r)
@@ -155,7 +156,7 @@ graf_tendencia <- function(x, y, r, ytitulo = "Tasa por 1.000 nacidos vivos", so
     })
   p <- estilo(p, ytitulo = ytitulo, hover = "closest", margen = list(l = 52, r = 16, t = 56, b = 36))
   p <- plotly::layout(p, shapes = c(bandas, formas), xaxis = list(tickformat = "d"))
-  texto <- sprintf("%d–%d · %s\nVAP anual %s", tr$desde, tr$hasta, .etq_tend[tr$tendencia],
+  texto <- sprintf("%d–%d · %s\nVAP anual %s", tr$desde, tr$hasta, .etq_tend[clase],
                    fvap(tr$VAP, tr$LI, tr$LS))
   .tooltip_bandas(p, lapply(seq_along(rellenos), function(k)
     list(desde = limites$desde[k], hasta = limites$hasta[k], texto = texto[k])))
@@ -199,10 +200,11 @@ graf_comparacion <- function(lista) {
   for (i in seq_along(lista)) {
     tr <- lista[[i]]$tramos
     limites <- .limites_bandas(lista[[i]])
+    clase <- .clase_vista(tr)
     for (k in seq_len(nrow(tr))) {
-      cl <- tr$tendencia[k]
+      cl <- clase[k]
       txt <- sprintf("<b>%s</b><br>%d–%d: %s<br>VAP %s", nombres[i], tr$desde[k], tr$hasta[k],
-                     tolower(.etiqueta_tramo(tr$etiqueta[k])), fvap(tr$VAP[k], tr$LI[k], tr$LS[k]))
+                     tolower(.etiqueta_tramo(if (cl == "DETENIDO") cl else tr$etiqueta[k])), fvap(tr$VAP[k], tr$LI[k], tr$LS[k]))
       p <- plotly::add_trace(p, x = c(limites$desde[k] + 0.12, limites$hasta[k] - 0.12), y = rep(nombres[i], 2),
                              type = "scatter", mode = "lines",
                              line = list(color = COL_TENDENCIA[[cl]], width = 14),
@@ -229,7 +231,8 @@ svg_tendencia <- function(x, y, r, ancho = 760, alto = 360) {
   s <- sprintf('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" width="100%%" style="max-width:%dpx;font-family:system-ui,Segoe UI,Arial,sans-serif">', ancho, alto, ancho)
   tr <- r$tramos
   limites <- .limites_bandas(r)
-  relleno <- .fondo_tramo(tr$tendencia)
+  clase <- .clase_vista(tr)
+  relleno <- .fondo_tramo(clase)
   s <- c(s, sprintf('<rect x="%.1f" y="%d" width="%.1f" height="%d" fill="%s"/>',
                     sx(limites$desde), mt, sx(limites$hasta) - sx(limites$desde),
                     alto - mt - mb, relleno))
@@ -249,7 +252,7 @@ svg_tendencia <- function(x, y, r, ancho = 760, alto = 360) {
     l <- lineas[lineas$tramo == k, ]
     if (is.null(l) || nrow(l) == 0) next
     s <- c(s, sprintf('<polyline fill="none" stroke="%s" stroke-width="3" stroke-linecap="round" points="%s"/>',
-                      .color_tramo(tr$tendencia[k]),
+                      .color_tramo(clase[k]),
                       paste(sprintf("%.1f,%.1f", sx(l$anio), sy(l$ajustado)), collapse = " ")))
     if (nrow(tr) <= 6 && !is.na(tr$VAP[k]))
       s <- c(s, sprintf('<text x="%.1f" y="%d" font-size="11" fill="#52514e" text-anchor="middle">%s %%%s</text>',
@@ -271,6 +274,7 @@ svg_tendencia <- function(x, y, r, ancho = 760, alto = 360) {
 
 tabla_tramos_html <- function(tr, chips = TRUE, titulo = NULL) {
   etiqueta <- if (is.null(tr$etiqueta)) tr$tendencia else tr$etiqueta
+  etiqueta[.clase_vista(tr) %in% "DETENIDO"] <- "DETENIDO"
   etiquetas <- if (chips) vapply(etiqueta, chip_tendencia, "") else
     tolower(.etiqueta_tramo(etiqueta))
   d <- data.frame(periodo = sprintf("%d-%d", tr$desde, tr$hasta), anios = tr$n,
@@ -309,6 +313,8 @@ informe_html <- function(archivo, titulo, subtitulo, x, y, r, id_metodo, compara
     if (isTRUE(r$ajuste_por_tramo))
       "<p class='nota'>Los puntos unidos en gris muestran las tasas observadas. La línea de color muestra el ajuste de cada tramo. Los ajustes consecutivos se unen entre años. El asterisco indica p &lt; 0,05.</p>"
     else "<p class='nota'>Puntos: valores observados. Líneas: tendencia ajustada de cada tramo. El asterisco indica p &lt; 0,05.</p>",
+    if ("DETENIDO" %in% .clase_vista(r$tramos))
+      "<p class='nota'>En amarillo, el tramo final sin cambio significativo que sigue a un descenso: la tasa dejó de bajar.</p>" else "",
     if (nrow(r$tramos)) tabla_tramos_html(r$tramos, chips = FALSE, titulo = "Tramos del método"),
     if (length(r$notas)) paste0("<ul class='nota'>", paste0("<li>", r$notas, "</li>", collapse = ""), "</ul>") else "",
     sprintf("<h3>Sobre este método</h3><p>%s</p><p><b>Cómo elige los quiebres.</b> %s</p><p><b>Limitaciones.</b> %s</p>", m$que, m$elige, m$limites),

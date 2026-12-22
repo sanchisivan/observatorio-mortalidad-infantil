@@ -41,8 +41,9 @@ EXPLICA <- list(
   referencia = "La tasa de referencia resume la situación actual de cada jurisdicción a partir del último tramo de su tendencia. Puede coincidir con la tasa del último año o resumir un período reciente, y es más estable que la tasa de un solo año.",
   lectura = c(DESCENSO = "Descenso: la tasa baja de manera significativa, como es esperable.",
               ESTABLE = "Sin cambio significativo: el análisis no distingue con claridad un descenso o un aumento en ese tramo.",
+              DETENIDO = "Dejó de bajar: después de un descenso, el tramo más reciente no muestra un cambio significativo.",
               AUMENTO = "Aumento: la tasa sube de manera significativa y requiere atención."),
-  grafico = "El fondo y la línea continua corresponden a los tramos detectados. Celeste indica descenso, gris indica cambio sin significación estadística y rojo claro indica aumento. Los puntos muestran las tasas anuales.",
+  grafico = "El fondo y la línea continua corresponden a los tramos detectados. Celeste indica descenso; amarillo, que la tasa dejó de bajar (tramo final sin cambio significativo después de un descenso); gris, otros períodos sin cambio significativo, y rojo claro, aumento. Los puntos muestran las tasas anuales.",
   desigualdad = "Los promedios nacionales esconden diferencias entre provincias y entre grupos de población. Reducir la mortalidad infantil implica también achicar esas brechas, que en buena parte se explican por las condiciones de vida.")
 
 GLOSARIO <- c(
@@ -132,10 +133,10 @@ texto_tendencia <- function(r, ind) {
   tr <- r$tramos; n <- nrow(tr)
   if (!n || tr$tendencia[n] == "SIN DATOS") return(list(caso = "sin_datos"))
   ul <- tr[n, ]; k <- n
-  if (ul$tendencia == "ESTABLE") while (k > 1 && tr$tendencia[k - 1] == "ESTABLE") k <- k - 1
+  if (ul$tendencia == "ESTABLE") k <- .inicio_meseta(tr)
   pr <- if (k > 1 && tr$tendencia[k - 1] != "SIN DATOS") tr[k - 1, ] else NULL
   caso <- switch(ul$tendencia,
-    ESTABLE = if (is.null(pr)) "sin_cambio" else if (pr$tendencia == "DESCENSO") "dejo_de_bajar" else "dejo_de_subir",
+    ESTABLE = if (is.null(pr)) "sin_cambio" else if (pr$tendencia == "DESCENSO" || .baja_entre_mesetas(tr, k)) "dejo_de_bajar" else "dejo_de_subir",
     AUMENTO = if (!is.null(pr) && pr$tendencia == "DESCENSO") "paso_a_subir" else "sube",
     DESCENSO = if (!is.null(pr) && pr$tendencia %in% c("AUMENTO", "ESTABLE") && ul$desde >= ult - 12) "volvio_a_bajar" else "baja",
     "sin_datos")
@@ -437,12 +438,13 @@ rg_tendencia <- function(R, ind = "TMI") {
   r <- R$tend[[ind]]; s <- R$s; rep_par()
   y <- s[[ind]]; xlim <- c(min(s$anio) - 0.5, max(s$anio) + 0.5)
   tr <- r$tramos
+  clase <- .clase_vista(tr)
   lineas <- .lineas_tendencia(r)
   ylim <- c(0, max(y, lineas$ajustado, na.rm = TRUE) * 1.08)
   graphics::plot.new(); graphics::plot.window(xlim, ylim, xaxs = "i", yaxs = "i")
   if (nrow(tr)) {
     limites <- .limites_bandas(r)
-    graphics::rect(limites$desde, ylim[1], limites$hasta, ylim[2], border = NA, col = .fondo_tramo(tr$tendencia))
+    graphics::rect(limites$desde, ylim[1], limites$hasta, ylim[2], border = NA, col = .fondo_tramo(clase))
   }
   quiebres <- r$quiebres - if (isTRUE(r$ajuste_por_tramo)) 0.5 else 0
   for (q in quiebres) graphics::abline(v = q, col = COL$eje, lwd = 1)
@@ -451,10 +453,10 @@ rg_tendencia <- function(R, ind = "TMI") {
   for (k in seq_len(nrow(tr))) {
     l <- lineas[lineas$tramo == k, ]
     if (!NROW(l)) next
-    graphics::lines(l$anio, l$ajustado, col = .color_tramo(tr$tendencia[k]), lwd = 2.8)
+    graphics::lines(l$anio, l$ajustado, col = .color_tramo(clase[k]), lwd = 2.8)
   }
   graphics::points(s$anio, y, pch = 16, cex = 0.55, col = "#59656e")
-  presentes <- intersect(c("DESCENSO", "ESTABLE", "AUMENTO"), tr$tendencia)
+  presentes <- intersect(c("DESCENSO", "ESTABLE", "DETENIDO", "AUMENTO"), clase)
   rep_leyenda(c(.etq_tend[presentes], "Valores observados"), c(.color_tramo(presentes), "#59656e"),
               lwd = c(rep(2.6, length(presentes)), 1),
               pch = c(rep(NA, length(presentes)), 16))
@@ -528,14 +530,14 @@ tabla_tramos_reporte <- function(r) {
   data.frame(`Período` = sprintf("%d–%d", tr$desde, tr$hasta),
              `Variación anual` = sprintf("%s %%", fsig(tr$VAP)),
              `IC 95 %` = sprintf("%s a %s", fsig(tr$LI), fsig(tr$LS)),
-             Tendencia = .etq_tend[tr$tendencia], check.names = FALSE)
+             Tendencia = .etq_tend[.clase_vista(tr)], check.names = FALSE)
 }
 tabla_componentes_reporte <- function(R) {
   filas <- lapply(c("TMI", "TMN", "TMPN"), function(k) {
     tr <- R$tend[[k]]$tramos; ul <- tr[nrow(tr), ]
     data.frame(Indicador = c(TMI = "Infantil", TMN = "Neonatal", TMPN = "Posneonatal")[[k]],
                `Tasa` = fnum(R$u[[k]]), `Último tramo` = sprintf("%d–%d", ul$desde, ul$hasta),
-               `Variación anual` = sprintf("%s %%", fsig(ul$VAP)), Tendencia = .etq_tend[[ul$tendencia]],
+               `Variación anual` = sprintf("%s %%", fsig(ul$VAP)), Tendencia = .etq_tend[[tail(.clase_vista(tr), 1L)]],
                check.names = FALSE)
   })
   do.call(rbind, filas)

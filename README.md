@@ -193,7 +193,9 @@ el tramo que lo incluye. Los intervalos y valores p son exploratorios y dependen
 de los cortes elegidos.
 
 El mapa colorea cada jurisdicción según la tendencia de su último tramo
-detectado para el indicador y rango seleccionados. La tabla provincial, el
+detectado para el indicador y rango seleccionados. El amarillo («dejó de bajar») indica
+un último tramo sin cambio significativo que viene después de un descenso; el gris, los
+otros casos sin cambio significativo. La tabla provincial, el
 cursor del mapa y la descarga informan su período, VAP e intervalo. La duración
 del último tramo surge de los quiebres de cada serie. La tasa de referencia y
 la proyección también usan el último tramo detectado para su ajuste.

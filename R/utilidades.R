@@ -17,8 +17,31 @@ COL_INDICADOR <- c(TMI = COL$azul, TMN = COL$naranja, TMPN = COL$aqua)
 COL_CATEG <- c(COL$azul, COL$naranja, COL$aqua, COL$amarillo, COL$magenta, COL$verde_serie, COL$violeta, COL$rojo)
 COL_CAUSA <- c(P = COL$azul, Q = COL$naranja, J = COL$aqua, AB = COL$amarillo, VY = COL$magenta,
                R = COL$verde_serie, OT = COL$violeta)
-COL_TENDENCIA <- c(DESCENSO = COL$azul, ESTABLE = COL$tenue, AUMENTO = COL$rojo, `SIN DATOS` = COL$eje)
-COL_SITUACION <- c(DESCENSO = "#174e94", ESTABLE = "#e2e4e8", AUMENTO = "#8f1d1d", `SIN DATOS` = "#eef0f2")
+COL_TENDENCIA <- c(DESCENSO = COL$azul, ESTABLE = COL$tenue, DETENIDO = "#e0a800", AUMENTO = COL$rojo, `SIN DATOS` = COL$eje)
+COL_SITUACION <- c(DESCENSO = "#174e94", ESTABLE = "#e2e4e8", DETENIDO = "#f2c230", AUMENTO = "#8f1d1d", `SIN DATOS` = "#eef0f2")
+
+# Meseta final: tramos finales sin cambio significativo. Si un tramo estable queda más de 5 % por
+# debajo del estable anterior, entre los dos hubo una baja y la meseta empieza en el segundo.
+.baja_entre_mesetas <- function(tr, k) {
+  k > 1 && !is.null(tr$nivel) && tr$tendencia[k - 1] %in% "ESTABLE" && isTRUE(tr$nivel[k] < 0.95 * tr$nivel[k - 1])
+}
+
+.inicio_meseta <- function(tr) {
+  k <- nrow(tr)
+  while (k > 1 && tr$tendencia[k - 1] %in% "ESTABLE" && !.baja_entre_mesetas(tr, k)) k <- k - 1
+  k
+}
+
+# Clase con la que se muestra cada tramo. La meseta final que viene después de un descenso se muestra
+# aparte (DETENIDO: «dejó de bajar»). La clasificación estadística de los tramos no cambia.
+.clase_vista <- function(tr) {
+  clase <- tr$tendencia
+  n <- length(clase)
+  if (!n || !identical(unname(clase[n]), "ESTABLE")) return(clase)
+  k <- .inicio_meseta(tr)
+  if (k > 1 && (clase[k - 1] %in% "DESCENSO" || .baja_entre_mesetas(tr, k))) clase[k:n] <- "DETENIDO"
+  clase
+}
 ESCALA_MAPA <- list(c(0, "#cde2fb"), c(0.25, "#86b6ef"), c(0.5, "#3987e5"), c(0.75, "#1c5cab"), c(1, "#0d366b"))
 RAMPA_ORDINAL <- c(Q1 = "#86b6ef", Q2 = "#3987e5", Q3 = "#1c5cab", Q4 = "#0d366b")
 
@@ -109,9 +132,11 @@ cambio_anual <- function(actual, anterior, anio_anterior, decimales = 1) {
 chip_tendencia <- function(t) {
   if (is.na(t)) t <- "Sin datos"
   if (identical(t, "ESTABLE")) t <- "Sin cambio significativo"
+  if (identical(t, "DETENIDO")) t <- "Dejó de bajar"
   e <- tolower(t)
-  cl <- if (startsWith(e, "descenso")) "chip-desc" else if (startsWith(e, "aumento")) "chip-aum" else "chip-est"
-  ic <- c(`chip-desc` = "↓", `chip-est` = "→", `chip-aum` = "↑")[[cl]]
+  cl <- if (startsWith(e, "descenso")) "chip-desc" else if (startsWith(e, "aumento")) "chip-aum" else
+    if (startsWith(e, "dejó de bajar")) "chip-det" else "chip-est"
+  ic <- c(`chip-desc` = "↓", `chip-det` = "→", `chip-est` = "→", `chip-aum` = "↑")[[cl]]
   sprintf('<span class="chip %s">%s %s</span>', cl, ic, e)
 }
 
