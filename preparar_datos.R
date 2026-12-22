@@ -6,14 +6,18 @@
 #  carpeta de la app:   Rscript preparar_datos.R
 #
 #  Fuentes
-#   - deis_tmi_componentes_jurisdiccion_1980_2024.csv : DEIS (Ministerio de
+#   - deis_tmi_componentes_jurisdiccion_1980_2025.csv : DEIS (Ministerio de
 #     Salud), nacidos vivos y defunciones infantiles, neonatales y
-#     posneonatales por jurisdicción de residencia, total país 1980–2024
-#     (base compilada por J. C. Bossio; `salidas/datos_limpios.csv`).
+#     posneonatales por jurisdicción de residencia, total país 1980–2025
+#     (1980–2024: base compilada por J. C. Bossio; 2025: anuario de
+#     estadísticas vitales, cuadro 32).
 #   - La tasa de referencia provincial se recalcula a partir de la serie DEIS.
-#   - panel_provincial_2005_2024.csv : DEIS, datos abiertos y anuarios (causas
-#     CIE-10, características del nacimiento) + INDEC (NBI). Repositorio del
-#     artículo: github.com/sanchisivan/infant-mortality-argentina-1980-2024
+#   - panel_provincial_2005_2025.csv : DEIS, datos abiertos y anuarios (causas
+#     CIE-10, características del nacimiento) + INDEC (NBI). Las causas por
+#     provincia cubren 2005–2024. Repositorio del artículo:
+#     github.com/sanchisivan/infant-mortality-argentina-1980-2024
+#   - causas_nacional_anuario.csv : defunciones por grupo de causas del total
+#     del país, DEIS, anuario 2025, cuadro 35.
 #   - T3_desigualdad_anual.csv, T5b_cuartiles_largo.csv,
 #     T12_cuartiles_provincias.csv, RB_exceso.csv : resultados del artículo.
 #   - RE_IGME_serie.csv : UN IGME (UNICEF), estimaciones 2000–2024.
@@ -39,8 +43,8 @@ iso <- c("02" = "AR-C", "06" = "AR-B", "10" = "AR-K", "14" = "AR-X", "18" = "AR-
          "50" = "AR-M", "54" = "AR-N", "58" = "AR-Q", "62" = "AR-R", "66" = "AR-A", "70" = "AR-J",
          "74" = "AR-D", "78" = "AR-Z", "82" = "AR-S", "86" = "AR-G", "90" = "AR-T", "94" = "AR-V")
 
-# 1. Serie por jurisdicción 1980–2024 -----------------------------------------
-b <- leer("deis_tmi_componentes_jurisdiccion_1980_2024.csv")
+# 1. Serie por jurisdicción 1980–2025 -----------------------------------------
+b <- leer("deis_tmi_componentes_jurisdiccion_1980_2025.csv")
 b$COD <- sprintf("%02d", as.integer(b$COD))
 b <- b[b$COD %in% c("00", names(iso)), ]
 serie <- data.frame(
@@ -55,43 +59,50 @@ serie <- data.frame(
   TMPN = b$POSNEONATALES / b$NV * 1000
 )
 serie <- serie[order(serie$cod, serie$anio), ]
-guardar(serie, "tmi_jurisdicciones_1980_2024.csv")
+guardar(serie, "tmi_jurisdicciones_1980_2025.csv")
 source(file.path("R", "metodos_tendencia.R"), encoding = "UTF-8")
 source(file.path("R", "situacion_actual.R"), encoding = "UTF-8")
 # Usar exactamente las tasas que leerá Tendencias (misma precisión de serialización).
-serie_publicada <- utils::read.csv(file.path("data", "tmi_jurisdicciones_1980_2024.csv"),
+serie_publicada <- utils::read.csv(file.path("data", "tmi_jurisdicciones_1980_2025.csv"),
                                    fileEncoding = "UTF-8", colClasses = c(cod = "character"))
 situacion <- referencias_provinciales(serie_publicada)
 guardar(situacion, "situacion_actual_jurisdicciones.csv")
 
-# 2. Causas y características del nacimiento 2005–2024 ------------------------
-p <- leer("panel_provincial_2005_2024.csv")
+# 2. Causas y características del nacimiento 2005–2025 ------------------------
+p <- leer("panel_provincial_2005_2025.csv")
 p$prov <- sprintf("%02d", as.integer(p$prov))
 causas <- c(P = "Afecciones perinatales", Q = "Malformaciones congénitas", J = "Respiratorias",
             AB = "Infecciosas y parasitarias", VY = "Causas externas", R = "Mal definidas", OT = "Otras causas")
 largo <- do.call(rbind, lapply(names(causas), function(k)
   data.frame(anio = p$anio, cod = p$prov, jurisdiccion = p$provincia, causa_cod = k,
              causa = causas[[k]], defunciones = p[[k]], nacidos_vivos = p$nv)))
+largo <- largo[!is.na(largo$defunciones), ]   # años sin causas por provincia
 nac <- stats::aggregate(cbind(defunciones, nacidos_vivos) ~ anio + causa_cod + causa, data = largo, FUN = sum)
 nac$cod <- "00"; nac$jurisdiccion <- "Argentina"
 largo <- rbind(largo, nac[, names(largo)])
+# Años en los que las causas solo están publicadas para el total del país
+an <- leer("causas_nacional_anuario.csv")
+an <- an[!an$anio %in% nac$anio, ]
+largo <- rbind(largo, data.frame(anio = an$anio, cod = "00", jurisdiccion = "Argentina", causa_cod = an$causa_cod,
+                                 causa = unname(causas[an$causa_cod]), defunciones = an$defunciones,
+                                 nacidos_vivos = an$nacidos_vivos)[, names(largo)])
 largo$tasa <- largo$defunciones / largo$nacidos_vivos * 1000
-guardar(largo[order(largo$cod, largo$anio), ], "causas_2005_2024.csv")
+guardar(largo[order(largo$cod, largo$anio), ], "causas_2005_2025.csv")
 
 det <- data.frame(anio = p$anio, cod = p$prov, jurisdiccion = p$provincia, nacidos_vivos = p$nv,
                   pct_madres_menores_20 = p$p_m20, pct_educacion_baja = p$p_edb,
                   pct_bajo_peso = p$p_bpn, pct_pretermino = p$p_pret,
                   pct_poblacion_nbi = p$nbi_pers_interp)
-guardar(det, "determinantes_2005_2024.csv")
+guardar(det, "determinantes_2005_2025.csv")
 
 # 3. Desigualdad entre provincias ---------------------------------------------
 guardar(leer("indices_desigualdad.csv"), "indices_desigualdad.csv")
 t3 <- leer("T3_desigualdad_anual.csv")
 guardar(t3[, c("anio", "TMI", "Gini_TMI", "Gini_TMI_LI", "Gini_TMI_LS", "Gini_TMN", "Gini_TMPN",
                "TMI_max", "prov_max", "TMI_min", "prov_min", "razon_max_min")],
-        "desigualdad_2005_2024.csv")
+        "desigualdad_2005_2025.csv")
 q <- leer("T5b_cuartiles_largo.csv")
-guardar(q, "cuartiles_nbi_2005_2024.csv")
+guardar(q, "cuartiles_nbi_2005_2025.csv")
 qp <- leer("T12_cuartiles_provincias.csv"); qp$prov <- sprintf("%02d", as.integer(qp$prov))
 guardar(qp, "cuartiles_nbi_provincias.csv")
 

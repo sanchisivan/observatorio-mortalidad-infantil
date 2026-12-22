@@ -70,13 +70,15 @@ reporte_datos <- function(cod, tmi, situacion, causas, cuart, cuart_prov = NULL,
   rk <- situacion[situacion$indicador == "TMI" & situacion$anio == max(situacion$anio) & is.finite(situacion$tasa_referencia), ]
   rk <- rk[order(-rk$tasa_referencia), ]
   ref <- if (cod == "00") NULL else situacion[situacion$cod == cod & situacion$anio == max(situacion$anio), ]
-  ca <- causas[causas$cod == cod & causas$anio == max(causas$anio), ]
+  ca <- causas[causas$cod == cod, ]
+  anio_causas <- max(ca$anio)   # cada lugar usa su último año con causas
+  ca <- ca[ca$anio == anio_causas, ]
   ca$pct <- if (sum(ca$defunciones) > 0) ca$defunciones / sum(ca$defunciones) * 100 else 0
   ca <- ca[order(ca$causa_cod == "OT", -ca$defunciones), ]
   q <- cuart[cuart$anio == max(cuart$anio), ]
   cuartil <- if (!is.null(cuart_prov) && cod != "00") cuart_prov$cuartil[cuart_prov$prov == cod][1] else NA_character_
   list(cod = cod, nombre = nombre, lugar = lugar, s = s, ult = ult, ini = min(s$anio), u = u, u0 = u0, p0 = p0,
-       tend = tend, ranking = rk, ref = ref, causas = ca, anio_causas = max(causas$anio),
+       tend = tend, ranking = rk, ref = ref, causas = ca, anio_causas = anio_causas,
        anio_ref = max(situacion$anio), cuartiles = q, cuart_serie = cuart, cuartil = cuartil, censo_nbi = censo_nbi,
        nacional_ult = tmi$TMI[tmi$cod == "00" & tmi$anio == max(situacion$anio)],
        pct_neo = as.integer(round(u$def_neonatales / (u$def_neonatales + u$def_posneonatales) * 100)))

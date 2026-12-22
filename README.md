@@ -1,7 +1,7 @@
 # Observatorio de Mortalidad Infantil en Argentina
 
 Aplicación interactiva (R Shiny) con las estadísticas públicas de mortalidad infantil de
-la Argentina, 1980–2024: evolución nacional, causas, provincias, desigualdad, comparación
+la Argentina, 1980–2025: evolución nacional, causas, provincias, desigualdad, comparación
 con otros países de América y un módulo de análisis de tendencias con distintos métodos.
 Todos los datos pueden descargarse.
 
@@ -9,14 +9,14 @@ Retoma el *Observatorio de mortalidad infantil en Argentina* de la Cátedra de E
 Salud Pública de la Facultad de Bioquímica y Ciencias Biológicas (FBCB-UNL), en coordinación
 con el Instituto Nacional de Enfermedades Respiratorias «Dr. Emilio Coni» (ANLIS).
 
-Versión 0.8 (noviembre de 2026).
+Versión 0.9 (diciembre de 2026).
 
 ## Secciones
 
 | Sección | Contenido |
 |---|---|
 | Inicio | Cifras clave y qué es la mortalidad infantil |
-| Argentina | Evolución 1980–2024 y causas de defunción. La comparación de defunciones observadas y esperadas está en desarrollo. |
+| Argentina | Evolución 1980–2025 y causas de defunción. La comparación de defunciones observadas y esperadas está en desarrollo. |
 | Provincias | Mapa y ranking con tasas de referencia por defecto y tasas registradas por año o trienio, evolución y comparación de ambas tasas |
 | Tendencias | Puntos de quiebre y variación anual porcentual con varios métodos, comparación, tendencias por provincia e informe descargable |
 | Proyección | Escenarios de tasas y defunciones por jurisdicción, con un supuesto de nacimientos y descarga |
@@ -64,8 +64,10 @@ Para publicarla en Shiny Server, copiar la carpeta completa a
 Todos los datos son públicos, agregados y anónimos.
 
 - **Nacidos vivos y defunciones:** Dirección de Estadísticas e Información de Salud (DEIS),
-  Ministerio de Salud de la Nación. Estadísticas vitales, 1980–2024, por jurisdicción de
-  residencia de la madre.
+  Ministerio de Salud de la Nación. Estadísticas vitales, 1980–2025, por jurisdicción de
+  residencia de la madre. Las causas de defunción por jurisdicción llegan a 2024; las de
+  2025 corresponden al total del país, incluidas las defunciones de residentes en otros
+  países y sin lugar especificado.
 - **Necesidades básicas insatisfechas:** INDEC, censos nacionales.
 - **Comparación entre países:** UN IGME (UNICEF, OMS, Banco Mundial, ONU).
 - **Cartografía:** Natural Earth.
@@ -81,7 +83,7 @@ Al destildar esa opción se pueden consultar las tasas registradas por año o ag
 los tres años que terminan en el año elegido.
 
 **Provincias → Situación actual** compara la tasa registrada con la tasa de referencia para
-2024 en las 23 provincias y CABA, para los componentes infantil, neonatal y posneonatal.
+2025 en las 23 provincias y CABA, para los componentes infantil, neonatal y posneonatal.
 La referencia usa la serie completa publicada y el último tramo de
 `m_quiebres_recientes()`, el mismo ajuste que muestra Tendencias por defecto.
 Para cada componente se usan exclusivamente los conteos y nacimientos del tramo.
@@ -217,9 +219,11 @@ incluye el modelo, el tramo de ajuste y el supuesto de nacimientos.
 ## Desigualdad
 
 La pestaña permite elegir el componente infantil, neonatal o posneonatal.
-El Gini ponderado por nacidos vivos cubre 1980–2024. El índice de concentración
+El Gini ponderado por nacidos vivos cubre 1980–2025. El índice de concentración
 por NBI usa los cinco censos de 1980 a 2022. El de educación materna usa
-secundaria incompleta en 2001–2024 e incluye primaria incompleta como sensibilidad.
+secundaria incompleta en 2001–2025 e incluye primaria incompleta como sensibilidad.
+En 2025 la Ciudad de Buenos Aires tiene la instrucción materna sin especificar en el 92 %
+de los nacimientos; se la ubica según los casos conocidos.
 Un valor positivo indica mayor mortalidad en las jurisdicciones más desfavorecidas.
 Los datos se pueden descargar para el indicador y la medida seleccionados.
 

@@ -25,16 +25,16 @@ leer <- function(f) {
   d
 }
 
-tmi <- leer("tmi_jurisdicciones_1980_2024.csv"); tmi$cod <- cod2(tmi$cod)
+tmi <- leer("tmi_jurisdicciones_1980_2025.csv"); tmi$cod <- cod2(tmi$cod)
 situacion_actual <- leer("situacion_actual_jurisdicciones.csv")
 ANIO_SITUACION <- max(situacion_actual$anio)
-causas <- leer("causas_2005_2024.csv"); causas$cod <- cod2(causas$cod)
-desig <- leer("desigualdad_2005_2024.csv")
+causas <- leer("causas_2005_2025.csv"); causas$cod <- cod2(causas$cod)
+desig <- leer("desigualdad_2005_2025.csv")
 indices <- leer("indices_desigualdad.csv")
 ANIOS_GINI <- range(indices$anio[indices$medida == "gini"])
-# Cuartiles de NBI: seis jurisdicciones cada uno, fijos para toda la serie 2005-2024. Por defecto, censo 2022
+# Cuartiles de NBI: seis jurisdicciones cada uno, fijos para toda la serie 2005-2025. Por defecto, censo 2022
 # (el más cercano a la situación actual); el censo 2010 queda disponible para comparar.
-nbi_det <- leer("determinantes_2005_2024.csv")
+nbi_det <- leer("determinantes_2005_2025.csv")
 nombres_prov <- leer("cuartiles_nbi_provincias.csv")[, c("prov", "provincia")]; names(nombres_prov)[1] <- "cod"
 CENSOS_NBI <- c("2022", "2010"); CENSO_NBI <- "2022"
 CUARTILES <- stats::setNames(lapply(CENSOS_NBI, function(cz) cuartiles_nbi(tmi, nbi_det, nombres_prov, cz, min(nbi_det$anio))), CENSOS_NBI)
@@ -90,7 +90,7 @@ trienio <- function(anio, ind) {
 # cifras de la portada (calculadas con los datos, no escritas a mano)
 u <- nac[nac$anio == ULT, ]; u0 <- nac[nac$anio == ULT - 1, ]; p0 <- nac[nac$anio == ANIO0, ]
 ajuste_nac <- m_quiebres_recientes(nac$anio, nac$TMI, def = nac$def_infantiles)
-fuente_2025 <- "https://www.argentina.gob.ar/noticias/la-tasa-de-mortalidad-infantil-se-redujo-05-puntos-durante-2025"
+ANUARIO <- "https://www.argentina.gob.ar/sites/default/files/anuario_estadisticas_vitales_2025_16122026.pdf"
 resumen_tramo <- local({
   tramo <- tail(ajuste_nac$tramos, 1L)
   if (NROW(tramo) && tramo$tendencia != "SIN DATOS") {
@@ -268,7 +268,7 @@ panel_inicio <- div(class = "contenedor",
           cambio = cambio_anual(u$def_infantiles, u0$def_infantiles, ULT - 1, decimales = 0))
   ),
   p(class = "fuente cifras-fuente", "Fuente: DEIS, Ministerio de Salud de la Nación. ",
-    tags$a("Dato parcial de 2025 (8,0 por 1.000)", href = fuente_2025, target = "_blank", rel = "noopener",
+    tags$a("Anuario de estadísticas vitales 2025", href = ANUARIO, target = "_blank", rel = "noopener",
            .noWS = "after"), "."),
   layout_columns(col_widths = c(7, 5),
     tarjeta(sprintf("Mortalidad infantil por jurisdicción · %d", ULT),
@@ -363,7 +363,7 @@ panel_argentina <- div(class = "contenedor",
           boton_descarga("c_desc"))),
       uiOutput("c_frase"),
       uiOutput("c_tarjetas"),
-      p(class = "fuente", "En cada tarjeta: el porcentaje es la parte de las defunciones del año elegido que corresponde a ese grupo; el gráfico chico muestra cómo cambió su tasa entre 2005 y 2024 (el punto marca el año elegido)."),
+      p(class = "fuente", "En cada tarjeta: el porcentaje es la parte de las defunciones del año elegido que corresponde a ese grupo; el gráfico chico muestra cómo cambió su tasa desde 2005 (el punto marca el año elegido)."),
       h3(class = "subseccion titular-grafico", "Comparar la evolución de las causas", info_grafico("c_serie")),
       p(class = "subseccion-bajada", "Las franjas se apilan: la altura total es la tasa de mortalidad infantil y el grosor de cada franja es lo que aporta cada grupo de causas. Así se ve qué causas explican la baja. La tasa por 1.000 nacidos vivos permite comparar años con distinta cantidad de nacimientos."),
       div(class = "filtros internos",
@@ -373,7 +373,7 @@ panel_argentina <- div(class = "contenedor",
         radioButtons("c_graf", "Gráfico", inline = TRUE, c("Apilado" = "apilado", "Líneas" = "lineas")),
         conditionalPanel("input.c_graf === 'lineas'", sel_escala("c_esc"))),
       plotlyOutput("c_serie", height = "420px"),
-      p(class = "fuente", "Fuente: DEIS, Ministerio de Salud de la Nación, 2005–2024. Clasificación Internacional de Enfermedades, 10.ª revisión (CIE-10).")),
+      p(class = "fuente", "Fuente: DEIS, Ministerio de Salud de la Nación. Total país, 2005–2025; jurisdicciones, 2005–2024. Clasificación Internacional de Enfermedades, 10.ª revisión (CIE-10).")),
     if (PUBLICAR_OBSERVADAS_ESPERADAS) nav_panel("Observadas y esperadas", value = "esperadas",
         tagList(
           div(class = "filtros internos",
@@ -474,7 +474,7 @@ panel_desigualdad <- div(class = "contenedor",
   h2(class = "seccion", "Según la pobreza estructural"),
   div(class = "filtros internos selector-censo",
     radioButtons("nbi_censo", "NBI según el censo", stats::setNames(CENSOS_NBI, CENSOS_NBI), inline = TRUE),
-    p(class = "selector-nota", "Los cuartiles agrupan seis jurisdicciones cada uno según su porcentaje de población con NBI y se mantienen fijos para toda la serie 2005–2024. Entre un censo y otro, algunas jurisdicciones cambian de cuartil.")),
+    p(class = "selector-nota", "Los cuartiles agrupan seis jurisdicciones cada uno según su porcentaje de población con NBI y se mantienen fijos para toda la serie 2005–2025. Entre un censo y otro, algunas jurisdicciones cambian de cuartil.")),
   layout_columns(col_widths = breakpoints(sm = 12, lg = c(6, 6)),
     tarjeta("Pobreza estructural y situación actual", textOutput("d_nbi_sub", inline = TRUE),
       div(class = "filtros internos", selectInput("d_ind_n", "Indicador", OP_IND, width = "230px")),
@@ -621,7 +621,6 @@ panel_proyeccion <- div(class = "contenedor",
       uiOutput("pr_resumen"),
       plotlyOutput("pr_graf", height = "420px"),
       div(class = "tabla-tramos", uiOutput("pr_tabla")),
-      uiOutput("pr_preliminar"),
       boton_descarga("pr_desc", "Descargar proyección (CSV)"), ayuda = "pr_graf"))
 )
 
@@ -656,7 +655,7 @@ panel_metodologia <- div(class = "contenedor", style = "max-width:920px",
     accordion_panel("Fuentes de datos",
       p("Todos los datos son públicos, agregados y anónimos."),
       tags$ul(
-        tags$li(tags$b("Nacidos vivos y defunciones: "), "Dirección de Estadísticas e Información de Salud (DEIS), Ministerio de Salud de la Nación. Estadísticas vitales (anuarios y datos abiertos), 1980–2024, por jurisdicción de residencia de la madre. La serie nacional corresponde al total del país."),
+        tags$li(tags$b("Nacidos vivos y defunciones: "), "Dirección de Estadísticas e Información de Salud (DEIS), Ministerio de Salud de la Nación. Estadísticas vitales (anuarios y datos abiertos), 1980–2025, por jurisdicción de residencia de la madre. La serie nacional corresponde al total del país."),
         tags$li(tags$b("Necesidades básicas insatisfechas: "), "INDEC, censos nacionales de población."),
         tags$li(tags$b("Comparación entre países: "), "UN IGME (UNICEF, OMS, Banco Mundial, División de Población de la ONU)."),
         tags$li(tags$b("Cartografía: "), "Natural Earth, de dominio público."))),
@@ -879,8 +878,18 @@ server <- function(input, output, session) {
 
   # Causas: peso de cada grupo en el año elegido y evolución de su tasa
   c_datos <- reactive(causas[causas$cod == input$c_jur, ])
+  # El total del país y las jurisdicciones pueden llegar a años distintos: el selector sigue al lugar elegido
+  c_ultimo <- reactiveVal(max(causas$anio[causas$cod == "00"]))
+  observeEvent(input$c_jur, {
+    anios <- sort(unique(causas$anio[causas$cod == input$c_jur]), decreasing = TRUE)
+    actual <- as.integer(input$c_anio)
+    elegido <- if (actual == c_ultimo() || !actual %in% anios) anios[1] else actual
+    c_ultimo(anios[1])
+    updateSelectInput(session, "c_anio", choices = anios, selected = elegido)
+  })
   c_del_anio <- reactive({
     d <- c_datos(); d <- d[d$anio == as.integer(input$c_anio), ]
+    req(nrow(d) > 0)
     d$pct <- if (sum(d$defunciones) > 0) d$defunciones / sum(d$defunciones) * 100 else 0
     d[order(d$causa_cod == "OT", -d$defunciones), ]
   })
@@ -1000,12 +1009,6 @@ server <- function(input, output, session) {
                                  sprintf("%s a %s", fent(d$defunciones_li), fent(d$defunciones_ls))),
                        c("Año", "Nacidos vivos supuestos", "Tasa proyectada por 1.000", "Intervalo de la tasa",
                          "Defunciones proyectadas", "Intervalo de defunciones"))))
-  })
-  output$pr_preliminar <- renderUI({
-    r <- pr_res()
-    if (r$fin != 2024 || input$pr_jur != "00" || input$pr_ind != "TMI") return(NULL)
-    p(class = "fuente", "El Ministerio de Salud informó una TMI nacional de 8,0 por 1.000 para 2025 en una publicación parcial. La serie usada para el ajuste termina en 2024. ",
-      tags$a("Ver el dato de 2025", href = fuente_2025, target = "_blank", rel = "noopener", .noWS = "after"), ".")
   })
   output$pr_desc <- descarga("proyeccion_mortalidad", reactive({
     r <- pr_res()
@@ -1204,7 +1207,7 @@ server <- function(input, output, session) {
                   rownames = FALSE, options = list(dom = "t", pageLength = 24, language = LENG_DT)) |>
       DT::formatRound(3, 1, dec.mark = ",", mark = ".") |> DT::formatRound(4:5, 0, mark = ".", dec.mark = ",")
   })
-  output$p_desc <- descarga("provincias_mortalidad_infantil_1980_2024", reactive(tmi))
+  output$p_desc <- descarga("provincias_mortalidad_infantil_1980_2025", reactive(tmi))
 
   sa_datos <- reactive(tasas_referencia(input$sa_ind))
   output$sa_graf <- renderPlotly({
@@ -1348,14 +1351,14 @@ server <- function(input, output, session) {
   output$d_nota <- renderUI({
     req(input$d_medida)
     p(class = "fuente", switch(input$d_medida,
-      gini = "Gini ponderado por nacidos vivos en las 24 jurisdicciones, con IC del 95 %. Incluye 1980–2024.",
+      gini = "Gini ponderado por nacidos vivos en las 24 jurisdicciones, con IC del 95 %. Incluye 1980–2025.",
       nbi = "Las jurisdicciones se ordenan por el porcentaje de personas con NBI en cada censo. Un índice positivo indica mayor mortalidad donde el NBI es más alto. Los puntos muestran años censales e IC del 95 %.",
-      educacion = "Cada año, las jurisdicciones se ordenan por el porcentaje de nacimientos de madres con secundaria incompleta o menos, entre aquellos con instrucción conocida. El primario incompleto es una medida de sensibilidad. Un valor positivo indica mayor mortalidad donde la escolaridad materna es menor."))
+      educacion = "Cada año, las jurisdicciones se ordenan por el porcentaje de nacimientos de madres con secundaria incompleta o menos, entre aquellos con instrucción conocida. El primario incompleto es una medida de sensibilidad. Un valor positivo indica mayor mortalidad donde la escolaridad materna es menor. En 2025, la Ciudad de Buenos Aires tiene la instrucción sin especificar en el 92 % de los nacimientos: se la ubica según los casos conocidos."))
   })
   output$d_desc <- descarga("indices_desigualdad", d_indices)
   q_datos <- reactive(CUARTILES[[req(input$nbi_censo)]]$serie)
   output$q_sub <- renderText(sprintf("Provincias agrupadas en cuartiles según el porcentaje de población con NBI (censo %s)", req(input$nbi_censo)))
-  output$q_provs_sub <- renderText(sprintf("Porcentaje de población con NBI según el censo %s, que define los cuartiles para toda la serie 2005–2024",
+  output$q_provs_sub <- renderText(sprintf("Porcentaje de población con NBI según el censo %s, que define los cuartiles para toda la serie 2005–2025",
                                            req(input$nbi_censo)))
   output$q_graf <- renderPlotly({
     d <- recortar(q_datos(), input$q_per)
